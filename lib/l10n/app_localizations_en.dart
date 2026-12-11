@@ -478,6 +478,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptItemNameNotRead => 'Name could not be read';
 
   @override
+  String get receiptCheckWarning =>
+      'Some details could not be read. Check the fields with a red note.';
+
+  @override
+  String get receiptDiscountLabel => 'Discount (₺)';
+
+  @override
+  String receiptItemsAfterDiscount(
+    String itemsTotal,
+    String discount,
+    String paid,
+    String total,
+  ) {
+    return 'Items: $itemsTotal − discount: $discount = $paid · Receipt total: $total';
+  }
+
+  @override
+  String get receiptDiscountNote =>
+      'For the item split, the discount is shared out over the items by their prices.';
+
+  @override
   String get receiptNoItems =>
       'No items were found. You can add them, or continue and split the total equally.';
 

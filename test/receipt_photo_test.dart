@@ -6,6 +6,7 @@
 //
 // test7-test10, test11-test13 and test14-test15 are the same receipt photographed
 // in different ways (turned by 90 degrees, tilted, from far away, blurry).
+// In test6 another receipt and a label lie above the receipt.
 import 'dart:convert';
 import 'dart:io';
 
@@ -52,7 +53,14 @@ const _receipts = {
     vat: 4136,
     items: 1,
   ),
-  'test6': (store: null, date: '2026-11-12', total: 73000, vat: 6636, items: 1),
+  // The store is TAVURMA; OCR reads the M as N.
+  'test6': (
+    store: 'TAVUR',
+    date: '2026-11-12',
+    total: 73000,
+    vat: 6636,
+    items: 1,
+  ),
   'test7': (
     store: 'PROFITEROL',
     date: '2026-11-13',
@@ -116,6 +124,27 @@ const _receipts = {
     vat: 4537,
     items: 2,
   ),
+  'test16': (
+    store: 'EROL USTA PIDE',
+    date: '2026-11-18',
+    total: 64000,
+    vat: 5818,
+    items: 1,
+  ),
+  'test17': (
+    store: 'PILAV',
+    date: '2026-11-06',
+    total: 62000,
+    vat: 5636,
+    items: 1,
+  ),
+  'test18': (
+    store: 'TARIHI',
+    date: '2026-11-06',
+    total: 64000,
+    vat: 5818,
+    items: 1,
+  ),
 };
 
 List<OcrLine> _readLines(String name) {
@@ -167,20 +196,21 @@ void main() {
       if (_dateOnly(parsed.date) == expected.date) dates++;
       if (parsed.vat == expected.vat) vats++;
       if (parsed.items.length == expected.items) itemCounts++;
-      if (expected.store != null) {
-        checkedStores++;
-        if (_letters(
-          parsed.storeName ?? '',
-        ).contains(_letters(expected.store!))) {
-          stores++;
-        } else if (parsed.storeName != null) {
-          wrongStores++;
-        }
+      checkedStores++;
+      if (_letters(parsed.storeName ?? '').contains(_letters(expected.store))) {
+        stores++;
+      } else if (parsed.storeName != null) {
+        wrongStores++;
       }
 
-      // Found items must add up to the total, so the split is right.
+      // Found items minus the discount must add up to the total, so the
+      // split is right.
       if (parsed.items.isNotEmpty && parsed.total != null) {
-        expect(parsed.itemsTotal, parsed.total, reason: entry.key);
+        expect(
+          parsed.itemsTotal - (parsed.discount ?? 0),
+          parsed.total,
+          reason: entry.key,
+        );
       }
     }
 
@@ -192,11 +222,13 @@ void main() {
     );
     // Before the fixes of 2026-12-11: total 6/15, date 9/15, VAT 7/15,
     // items 5/15, and the items added up to the total on 1 photo of 15.
-    expect(totals, greaterThanOrEqualTo(14));
-    expect(dates, greaterThanOrEqualTo(13));
-    expect(vats, greaterThanOrEqualTo(13));
-    expect(itemCounts, greaterThanOrEqualTo(14));
-    expect(stores, greaterThanOrEqualTo(10));
+    // test16-test18 were added on 2026-12-12; before the fixes of that day
+    // the 18 photos gave store 10/18 (date 15/18).
+    expect(totals, greaterThanOrEqualTo(17));
+    expect(dates, greaterThanOrEqualTo(16));
+    expect(vats, greaterThanOrEqualTo(16));
+    expect(itemCounts, greaterThanOrEqualTo(17));
+    expect(stores, greaterThanOrEqualTo(15));
     // A store name that cannot be read is left empty, never shown as noise.
     expect(wrongStores, 0);
   });
@@ -222,11 +254,16 @@ void main() {
     ]);
   });
 
-  test('an e-invoice discount is shared out over the items', () {
+  test('an e-invoice keeps its prices, discount and weight row', () {
     final parsed = parseReceiptText(orderReceiptLines(_readLines('test15')));
     expect(parsed.total, 49901);
     expect(parsed.vat, 4537);
-    expect(parsed.items.map((item) => item.amount).toList(), [45459, 4442]);
+    expect(parsed.discount, 17499);
+    expect(parsed.items.map((item) => item.amount).toList(), [61400, 6000]);
+    expect(
+      parsed.items.first.name,
+      '%50 Kampanyalı Çiğ Köfte (800 gr. + 400 gr.)',
+    );
     expect(parsed.date, DateTime(2026, 11, 15, 16, 50));
   });
 }

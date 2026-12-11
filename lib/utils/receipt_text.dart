@@ -260,19 +260,117 @@ bool isReadableStoreName(String line) {
   return true;
 }
 
-// The store name as it is shown: "BEYOGL U PROFiTER0L" becomes
-// "BEYOGL U PROFİTEROL", "KöŞEM PİLAV" becomes "KÖŞEM PİLAV".
+// Matches a "|" that OCR read instead of "I" inside a word ("P|LAL").
+final _barLetterPattern = RegExp(
+  r'(?<=[A-Za-zÇĞİÖŞÜçğıöşü])\|(?=[A-Za-zÇĞİÖŞÜçğıöşü])',
+);
+// Matches a word that is a single letter, such as the "U" in "BEYOGL U".
+final _singleLetterPattern = RegExp(r'^[A-Za-zÇĞİÖŞÜçğıöşü]$');
+
+// The known word that [word] is, apart from Turkish letters and accents
+// ("TESISLERI" is TESİSLERİ), or null.
+String? _sameKnownWord(String word) {
+  final key = receiptLabelKey(word);
+  for (final known in receiptCommonWords) {
+    if (receiptLabelKey(known) == key) return known;
+  }
+  return null;
+}
+
+bool _isKnownWord(String word) => _sameKnownWord(word) != null;
+
+// Matches letters with accents that are not in Turkish; OCR adds them.
+final _foreignAccentPattern = RegExp(r'[ÉÍÌÓÚÙÈÁÀéíìóúùèáà]');
+
+// Matches a word of capitals without any Turkish letter.
+final _asciiCapitalsPattern = RegExp(r'^[A-Z]+$');
+
+// The store name as it is shown. OCR mistakes are fixed:
+// "KöŞEM P|LAL" becomes "KÖŞEM PİLAV", "BEYOGL U PROFiTER0L" becomes
+// "BEYOĞLU PROFİTEROL" and "MI VSIM BALIK SOF RAST" becomes
+// "MEVSİM BALIK SOFRASI". Words that are not known stay as they were read.
 String cleanStoreName(String line) {
   final words = <String>[];
-  for (final part in line.split(' ')) {
+  // Words with signs of an OCR mistake ("P|LAL", "BEY0Gt", "ÉTEROL", or
+  // two pieces put together) may be changed to a close known word. Other
+  // words are real names ("GÜVEN MARKET") and only get Turkish letters.
+  final misread = <bool>[];
+  for (final original in line.split(' ')) {
+    if (original.isEmpty) continue;
+    final part = original.replaceAll(_barLetterPattern, 'I');
     final word = _lettersForDigits(part);
+    final hasMistake =
+        part != original ||
+        word != part ||
+        _foreignAccentPattern.hasMatch(part) ||
+        // OCR often loses the Turkish letters: "PILAL" for PİLAV.
+        _asciiCapitalsPattern.hasMatch(part) ||
+        !_isWellWritten(part);
     final capitals = word.split('').where((c) => c != _lower(c)).length;
     final small = word
         .split('')
         .where((c) => c != _upper(c) && !_neutralLetters.contains(c))
         .length;
     // A word of capitals with a small Turkish letter in it.
-    words.add(capitals >= 2 && small == 0 ? _upper(word) : word);
+    final fixed = capitals >= 2 && small == 0 ? _upper(word) : word;
+    // A single letter is the end of the word before it: "BEYOGL U".
+    if (words.isNotEmpty &&
+        _singleLetterPattern.hasMatch(fixed) &&
+        receiptLabelKey(words.last).length >= 2) {
+      words.last = words.last + fixed;
+      misread.last = true;
+    } else {
+      words.add(fixed);
+      misread.add(hasMistake);
+    }
+  }
+
+  // Two pieces that are one known word together: "CANKUR TARAN".
+  for (var i = 0; i + 1 < words.length; i++) {
+    if (_isKnownWord(words[i]) || _isKnownWord(words[i + 1])) continue;
+    final joined = words[i] + words[i + 1];
+    if (_knownWord(joined) != null) {
+      words[i] = joined;
+      misread[i] = true;
+      words.removeAt(i + 1);
+      misread.removeAt(i + 1);
+    }
+  }
+  for (var i = 0; i < words.length; i++) {
+    if (misread[i]) {
+      words[i] = _cleanWord(words[i]);
+    } else {
+      final known = _sameKnownWord(words[i]);
+      if (known != null) words[i] = _sameCase(words[i], known);
+    }
   }
   return words.join(' ');
+}
+
+// True when [line] has a word that says what kind of place it is.
+bool hasBusinessWord(String line) {
+  for (final word in line.split(' ')) {
+    final key = receiptLabelKey(word);
+    for (final business in receiptBusinessWords) {
+      if (receiptLabelKey(business) == key) return true;
+    }
+  }
+  return false;
+}
+
+// True when [line] looks like the owner's name printed under the store
+// name: two or three words in capitals, starting with a first name
+// ("ASLI KURTULUŞ", "ŞERİF MEHMET KARADENİZ"). "EROL USTA" is a store.
+bool isOwnerName(String line) {
+  final words = [
+    for (final word in line.split(' '))
+      if (word.isNotEmpty) word,
+  ];
+  if (words.length < 2 || words.length > 3) return false;
+  if (line != _upper(line) || hasBusinessWord(line)) return false;
+  final first = receiptLabelKey(words.first);
+  for (final name in receiptFirstNames) {
+    if (receiptLabelKey(name) == first) return true;
+  }
+  return false;
 }

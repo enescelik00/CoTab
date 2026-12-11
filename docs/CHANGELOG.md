@@ -13,6 +13,16 @@ Entry format:
 
 ---
 
+## 2026-12-12 — Receipt store names, discounts and clearer warnings after the second phone test (Enes Yahya Bodur)
+
+- Store name: the row above the owner's name ("ASLI KURTULUŞ") is the store, so a receipt photographed under another receipt or label still finds its store (TAVURNA instead of nothing). A second row with the kind of place is added ("EROL USTA PİDE VE GÜVEÇ SALONU"). "TARİHİ" is no longer taken for the date label. Split and misread words are fixed with the word list: "MI VSIM BALIK SOF RAST" → "MEVSİM BALIK SOFRASI", "KOŞEM P|LAL" → "KOŞEM PİLAV", "CANKUR TARAN" → "CANKURTARAN".
+- Dates like "06/11/ 2026", quantity rows like "X 14,50 58 00", prices like "K29,50", VAT rates read as X18, 710 or S10, and an item read as 648,08 when the total 640,00 is confirmed by the VAT are now handled.
+- An e-invoice item keeps its second row ("(800 gr. + 400 gr.)").
+- Discounts are kept apart: items show the printed prices and the check screen shows the discount field, as on the receipt. For the item split the discount is shared out over the items (`shareReceiptDiscount`).
+- The check screen shows a red warning box when something was not read, and the notes under the fields are red until the field is filled in.
+- Fixes from a Codex review: real names such as "GÜVEN MARKET" are not changed, a branch row is not the store, a big difference is not fixed as look-alike digits, and the discount field does not block the equal split when all items are removed.
+- Three new photos (test16-test18) and the phone texts are tests now. On the 18 photos the store is right on 15 (was 10, with 1 wrong) and the date on 16 (was 15).
+
 ## 2026-12-11 — Receipt names and empty fields after the phone test (Enes Yahya Bodur)
 
 - A store line that OCR read as noise ("Ngz Rd Hal iteas", "BEY0Gt U PROE ÉTEROL") is no longer shown; the store field stays empty and says the name could not be read. On the 15 real photos the store is right on 10 of 14 and wrong on none (before: 9 right, and the crumpled A101 photos showed noise as the store).

@@ -42,6 +42,8 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
   final _formKey = GlobalKey<FormState>();
   final _storeController = TextEditingController();
   final _totalController = TextEditingController();
+  // Only shown when the receipt has a discount under the items.
+  final _discountController = TextEditingController();
   late DateTime _date;
   // True when no usable date was read; a hint says today is chosen.
   bool _dateNotRead = true;
@@ -59,6 +61,9 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
     _storeController.text = receipt.storeName ?? '';
     if (receipt.total != null) {
       _totalController.text = formatMoneyForInput(receipt.total!);
+    }
+    if (receipt.discount != null) {
+      _discountController.text = formatMoneyForInput(receipt.discount!);
     }
 
     // Today, unless a usable date was read. The date picker only allows
@@ -86,6 +91,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
   void dispose() {
     _storeController.dispose();
     _totalController.dispose();
+    _discountController.dispose();
     for (final item in _items) {
       item.dispose();
     }
@@ -106,6 +112,28 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
       total += parseMoney(item.amountController.text) ?? 0;
     }
     return total;
+  }
+
+  // The discount typed in the discount field, in kuruş; 0 without one.
+  int _discount() {
+    if (widget.receipt.discount == null || _items.isEmpty) return 0;
+    return parseMoney(_discountController.text) ?? 0;
+  }
+
+  // True when something the user should check was not read and is still
+  // empty.
+  bool get _somethingNotRead {
+    final receipt = widget.receipt;
+    if (receipt.total == null && _totalController.text.trim().isEmpty) {
+      return true;
+    }
+    if (receipt.storeName == null && _storeController.text.trim().isEmpty) {
+      return true;
+    }
+    for (final item in _unreadNames) {
+      if (item.nameController.text.trim().isEmpty) return true;
+    }
+    return _dateNotRead;
   }
 
   Future<void> _pickDate() async {
@@ -151,6 +179,12 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
 
     final group = widget.group!;
     final now = DateTime.now().millisecondsSinceEpoch;
+    // The items keep their printed prices here. In the item split every
+    // item is paid by the people who had it, so the discount is shared out
+    // over the items and they add up to what was really paid.
+    final amounts = shareReceiptDiscount([
+      for (final item in _items) parseMoney(item.amountController.text)!,
+    ], _discount());
     final items = <ExpenseItem>[];
     for (int i = 0; i < _items.length; i++) {
       items.add(
@@ -161,7 +195,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
           groupId: group.id,
           expenseId: '',
           name: _items[i].nameController.text.trim(),
-          amount: parseMoney(_items[i].amountController.text)!,
+          amount: amounts[i],
           updatedAt: now,
         ),
       );
@@ -200,6 +234,8 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
       color: colors.onSurfaceVariant,
     );
     final vat = widget.receipt.vat;
+    // Notes under fields that were not read are red, so they are seen.
+    final notReadStyle = textTheme.bodySmall?.copyWith(color: colors.error);
 
     return Scaffold(
       appBar: AppBar(title: Text(texts.receiptReviewTitle)),
@@ -224,9 +260,14 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              // A far, blurry or crumpled photo: the user may take it again.
-              if (widget.receipt.total == null) ...[
-                Text(texts.receiptTotalNotRead, style: helperStyle),
+              // Says at the top that some fields must be checked. A far,
+              // blurry or crumpled photo: the user may take it again.
+              if (_somethingNotRead) ...[
+                _buildWarning(
+                  widget.receipt.total == null
+                      ? texts.receiptTotalNotRead
+                      : texts.receiptCheckWarning,
+                ),
                 const SizedBox(height: 16),
               ],
               TextFormField(
@@ -234,12 +275,16 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
                 // Says why the field is empty, so the user knows to type it.
                 decoration: InputDecoration(
                   labelText: texts.receiptStoreLabel,
-                  helperText: widget.receipt.storeName == null
+                  helperText:
+                      widget.receipt.storeName == null &&
+                          _storeController.text.trim().isEmpty
                       ? texts.receiptStoreNotRead
                       : null,
+                  helperStyle: notReadStyle,
                   helperMaxLines: 2,
                 ),
                 textCapitalization: TextCapitalization.words,
+                onChanged: (value) => setState(() {}),
               ),
               const SizedBox(height: 16),
               _buildDateField(texts),
@@ -286,6 +331,31 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
                 icon: const Icon(Icons.add),
                 label: Text(texts.receiptAddItem),
               ),
+              // The discount is shown on its own, as on the receipt.
+              if (widget.receipt.discount != null && _items.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _discountController,
+                  decoration: InputDecoration(
+                    labelText: texts.receiptDiscountLabel,
+                    helperText: texts.receiptDiscountNote,
+                    helperMaxLines: 2,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  onChanged: (value) => setState(() {}),
+                  validator: (value) {
+                    final discount = parseMoney(value ?? '');
+                    if (discount == null ||
+                        discount < 0 ||
+                        discount >= _itemsTotal()) {
+                      return texts.amountInvalid;
+                    }
+                    return null;
+                  },
+                ),
+              ],
               if (_items.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 _buildTotalsCheck(texts),
@@ -306,6 +376,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
 
   // Looks like a text field; tapping it opens the date picker.
   Widget _buildDateField(AppLocalizations texts) {
+    final colors = Theme.of(context).colorScheme;
     // With the year, so it can be compared with the date on the receipt.
     final dateText = MaterialLocalizations.of(context).formatShortDate(_date);
 
@@ -315,6 +386,9 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
         decoration: InputDecoration(
           labelText: texts.expenseDateLabel,
           helperText: _dateNotRead ? texts.receiptDateNotRead : null,
+          helperStyle: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: colors.error),
           helperMaxLines: 2,
           suffixIcon: const Icon(Icons.calendar_today),
         ),
@@ -339,11 +413,17 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
               controller: item.nameController,
               decoration: InputDecoration(
                 labelText: texts.itemNameLabel,
-                helperText: _unreadNames.contains(item)
+                helperText:
+                    _unreadNames.contains(item) &&
+                        item.nameController.text.trim().isEmpty
                     ? texts.receiptItemNameNotRead
                     : null,
+                helperStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
               textCapitalization: TextCapitalization.sentences,
+              onChanged: (value) => setState(() {}),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return texts.receiptItemNameRequired;
@@ -381,13 +461,41 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
     );
   }
 
+  // A box at the top that says some fields must be checked.
+  Widget _buildWarning(String text) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      color: colors.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_amber_rounded, color: colors.onErrorContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colors.onErrorContainer,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // The sum of the items next to the receipt total: green when they are
-  // the same, red with a hint when they are not.
+  // the same, red with a hint when they are not. With a discount, the
+  // items minus the discount must be the total.
   Widget _buildTotalsCheck(AppLocalizations texts) {
     final colors = Theme.of(context).colorScheme;
     final itemsTotal = _itemsTotal();
+    final discount = _discount();
     final total = parseMoney(_totalController.text) ?? 0;
-    final isRight = total > 0 && itemsTotal == total;
+    final isRight = total > 0 && itemsTotal - discount == total;
     final color = isRight ? colors.primary : colors.error;
 
     return Row(
@@ -403,10 +511,17 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                texts.receiptItemsTotal(
-                  formatMoney(itemsTotal),
-                  formatMoney(total),
-                ),
+                widget.receipt.discount == null
+                    ? texts.receiptItemsTotal(
+                        formatMoney(itemsTotal),
+                        formatMoney(total),
+                      )
+                    : texts.receiptItemsAfterDiscount(
+                        formatMoney(itemsTotal),
+                        formatMoney(discount),
+                        formatMoney(itemsTotal - discount),
+                        formatMoney(total),
+                      ),
                 style: TextStyle(color: color),
               ),
               Text(

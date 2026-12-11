@@ -481,6 +481,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get receiptItemNameNotRead => 'Adı okunamadı';
 
   @override
+  String get receiptCheckWarning =>
+      'Bazı bilgiler okunamadı. Kırmızı notlu alanları kontrol et.';
+
+  @override
+  String get receiptDiscountLabel => 'İndirim (₺)';
+
+  @override
+  String receiptItemsAfterDiscount(
+    String itemsTotal,
+    String discount,
+    String paid,
+    String total,
+  ) {
+    return 'Ürünler: $itemsTotal − indirim: $discount = $paid · Fiş toplamı: $total';
+  }
+
+  @override
+  String get receiptDiscountNote =>
+      'Bölüştürmede indirim, ürünlere fiyatlarına göre dağıtılır.';
+
+  @override
   String get receiptNoItems =>
       'Ürün bulunamadı. Ürün ekleyebilir ya da devam edip toplamı eşit bölüşebilirsin.';
 

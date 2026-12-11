@@ -64,6 +64,8 @@ En az 20 fiş; en az 5 farklı zincir (ör. Migros, BİM, A101, ŞOK, CarrefourS
 | 1 (gerçek fotoğraflar, düzeltmeden önce) | 11.12.2026 | 15 fotoğraf, 8 fiş | 6/15 | 9/15 | 7/15 | ölçülmedi | 5/15 (toplamı tutan 1/15) |
 | 2 (gerçek fotoğraflar, düzeltmeden sonra) | 11.12.2026 | 15 fotoğraf, 8 fiş | 14/15 | 13/15 | 12/15 | 9/14 | 13/15 (toplamı tutan 13/15) |
 | 3 (telefon testinden sonra) | 11.12.2026 | 15 fotoğraf, 8 fiş | 14/15 | 13/15 | 13/15 | 10/14, yanlış mağaza adı 0 | 14/15 (toplamı tutan 14/15) |
+| 4 (yeni fişler eklenince, düzeltmeden önce) | 12.12.2026 | 18 fotoğraf, 11 fiş | 17/18 | 15/18 | 16/18 | 10/18, yanlış mağaza adı 1 | 17/18 |
+| 4 (2. telefon testinden sonra) | 12.12.2026 | 18 fotoğraf, 11 fiş | 17/18 | 16/18 | 16/18 | 15/18, yanlış mağaza adı 0 | 17/18 (indirimle birlikte toplamı tutan 17/18) |
 
 Tur 1 ve 2'nin fotoğrafları: A101 (buruşuk, 2 çekim), Cankurtaran Sosyal Tesisleri (10 kalem), Köşem Pilav, Chef, bir restoran fişi, Beyoğlu Profiterol (yan, eğik, uzak ve bulanık, 4 çekim), Mevsim Balık Sofrası (3 çekim, biri çok uzaktan) ve indirimli bir e-arşiv faturası (2 çekim).
 
@@ -80,7 +82,7 @@ Tur 1 ve 2'nin fotoğrafları: A101 (buruşuk, 2 çekim), Cankurtaran Sosyal Tes
 | "YİYECEK %10 455,00" → 10.455,00 | test5 | Boşluk binlik ayracı sayılıyordu | Satır içindeki fiyatlarda binlik ayracı olarak yalnızca nokta kabul ediliyor |
 | Ürün adında "K10", "Z10", "*10", " 10" kaldı | test3, test6, test7, test11 | KDV oranı %10 farklı okunuyor | Ad sonundaki bozuk KDV oranları siliniyor |
 | "900, 00", "*S4,55" okunmadı | test9, test10, test11 | OCR virgülden sonra boşluk koyuyor, 5'i S veya $ okuyor | İkisi de tutar olarak okunuyor |
-| İndirimli faturada kalemler toplamı tutmadı | test14, test15 | İndirim kalemlere dağıtılmıyordu | Kalemler − indirim = toplam ise indirim kalemlere tutarları oranında dağıtılıyor |
+| İndirimli faturada kalemler toplamı tutmadı | test14, test15 | İndirim kalemlere dağıtılmıyordu | Kalemler − indirim = toplam ise indirim ayrı tutuluyor (4. turda değişti, aşağıya bak) |
 | Tarih yanlış ya da boş | test2, test4, test14, test15 | "2)25", "20 26", "15.112026" | Rakam arasındaki ) → 0, l/I → 1; yılın içindeki boşluk ve kaybolan ikinci ayraç kabul ediliyor; saat alt satırdaysa oradan alınıyor |
 | Mağaza "TuPKDV *54,55", "VLNIBO 5NA V D.", "Garanti BBVA" | test9, test10, test13 | İlk satırlar fişin üst kısmı değildi | Fiyatlı satırlar, vergi dairesi (V.D.), ":" içeren etiket satırları ve banka adları mağaza sayılmıyor |
 | Uzaktan çekilen fotoğrafta ekran boş kaldı | test13 | OCR yalnızca 2 satır okudu | Toplam okunamazsa onay ekranı fişi düz, yakından ve gölgesiz yeniden çekmeyi öneriyor |
@@ -106,6 +108,27 @@ Aynı fotoğraflar telefonda emülatörden biraz farklı okunuyor, bu yüzden ku
 
 Alt ajanın denemesinde düzeltmeden sonra: tek hatalı varyantlarda tarih %94 → %96, KDV %92 → %96; 2-3 hatalı varyantlarda tarih %91 → %95, KDV %87 → %93. Elle yazılmış 32 zor fişten 27'si yanlış okunuyordu, şimdi 10'u beklenenden farklı. İkisi aslında daha doğru ("SAAT PILI" → "SAAT PİLİ", "SOK MARKETLER" → "ŞOK MARKETLER"), çoğu bilerek bırakıldı: "MARLBORO 20" sonundaki sayı KDV oranı sanılıp siliniyor, "CAFE: LİMAN" gibi ":" içeren satır mağaza sayılmıyor, son kullanma tarihi fiş tarihinden önce yazılmışsa o seçiliyor.
 
+## İkinci telefon testinde bulunan hatalar (12.12.2026, 4. tur)
+
+Bu turda telefondaki "Okunan metin" de ekran görüntüsüyle birlikte geldi. Metinler test olarak eklendi (`test/receipt_parser_test.dart`, "phone test texts"); kart ve onay numaraları sıfırlandı. Yeni fişler (test16, test17, test18) emülatörde okunup fotoğraf testine eklendi.
+
+| Hata | Görüldüğü yer | Neden | Çözüm |
+| --- | --- | --- | --- |
+| Mağaza boş, oysa fişte "TAVURMA" yazıyor | test6 | Fişin üstünde bir peynir etiketi ve başka bir fiş (Beyoğlu Profiterol) vardı; mağaza yalnızca ilk 4 satırda aranıyordu | Tarih ve fiyatlardan önceki bütün satırlara bakılıyor. Sahip adı satırı ("ASLI KURTULUŞ": 2-3 büyük harfli kelime, bilinen bir adla başlıyor) bulunursa hemen üstündeki satır mağaza. OCR M harfini N okuduğu için "TAVURNA" çıkıyor |
+| Mağaza sahibin adı ("SERİF MEHMET KARADENİZ"), tarih boş | test18 | "TARİHİ EYÜP GÜVEÇÇİSİ" içindeki "TARİH" tarih etiketi sanıldı; "06/11/ 2026" bölü işaretinden sonra boşluk vardı | TARİH yalnızca ayrı bir kelimeyse etiket; sahip adı kuralı mağazayı üstteki satırda buluyor; ayraçtan sonraki boşluk kabul ediliyor |
+| Yalnızca "EROL USTA", devamı "PİDE VE GÜVEÇ SALONU" yok | test16 | Mağaza tek satır alınıyordu | Alttaki satırda işletme türü kelimesi (SALONU, PİDE, LOKANTASI, KEBAP, …) varsa ve sahip adı değilse ada ekleniyor. Adres ve sahip adı eklenmiyor |
+| "KOŞEM P\|LAL" mağaza sayılmadı; "MI VSIM BALIK SOF RAST", "CANKUR TARAN SOSYAL TESİSLERI", "BEYOGL U PROFİTEROL" | test17, test12, test3, test7, test8 | "\|" işareti I yerine okundu; kelimeler bölündü; noktalı İ kayboldu | Harf arasındaki "\|" I oluyor; tek harf önceki kelimeye ekleniyor; iki parça birlikte sözlükteki bir kelimeyse birleşiyor; mağaza kelimeleri de sözlükle düzeltiliyor → "KOŞEM PİLAV", "MEVSİM BALIK SOFRASI", "CANKURTARAN SOSYAL TESİSLERİ", "BEYOĞLU PROFİTEROL" (uzak çekimde de) |
+| Ürün adında "X18", "710", "S10" kaldı | test16, test17, test3 | %10 başka karakterlerle okundu | Ad sonundaki bozuk oran kalıbına X, 7 ve S eklendi |
+| Ürün 648,08, fiş 640,00 | test16 (telefon) | 0 rakamı 8 okundu | KDV toplamla bir KDV oranında (%1, 8, 10, 18, 20) tutuyorsa toplam doğru kabul ediliyor; tek bir ürün tutarı yalnızca birbirine benzeyen rakamlarla (0-8, 0-6, 5-6, …) en çok 2 yerde farklıysa düzeltiliyor |
+| 58,00 ve 29,50 kayboldu (ürünler 120,50) | buruşuk A101, test1 (telefon) | "X 14, 50 CI 58 00" satırında virgül boşluk okundu; "K29,50" fiyatın önüne harf geldi | Adet satırında "58 00" birim fiyatın tam katıysa tutar sayılıyor; tek başına fiyatın önündeki tek harf siliniyor |
+| KDV 2,22 ürün sanıldı, 1,00 kayboldu (ürünler 209,22) | buruşuk A101, test2 (telefon) | Fiyat sütunu bir satır yukarı kaydı, "E1,00" önüne harf geldi | Aynı harf kuralıyla 1,00 okunuyor; KDV üstteki satırdan alınıyor; ürünler 208,00'i tutuyor |
+| "800 gr + 400 gr" ürün adında yok | test14, test15 | Ürün adının ikinci satırı ayrı satır olarak okunup atılıyordu | Fiyatlı ürünün altındaki satır "(" ile başlıyor ya da ağırlık (GR, KG, ML, LT) içeriyorsa ve altında yeni ürünün adet satırı ya da toplamlar varsa ada ekleniyor. Böylece adı ve fiyatı ayrı satıra düşen sıradan fişler etkilenmiyor |
+| İndirimli faturada ürün fiyatları faturadakinden farklı görünüyordu | test14, test15 | İndirim ürünlere dağıtılıp öyle gösteriliyordu | Ürünler faturadaki fiyatlarıyla geliyor; indirim ayrı bir alanda; kontrol satırı "Ürünler 674,00 − indirim 174,99 = 499,01 · Fiş toplamı 499,01" diyor. Ürüne göre bölüştürmede her ürünü alanlar öder, bu yüzden "Bölüştürmeye geç" denince indirim ürünlere fiyatlarına göre dağıtılıyor (ekranda bu not var) |
+| "GÜVEN MARKET" → "GÜVEÇ MARKET"; "MİGROS / KADIKÖY ŞUBESİ / sahip adı" → şube adı mağaza oluyordu; kupon okunmayınca doğru ürün fiyatı (68,00) toplama (60,00) çevriliyordu; "MODEL 500 GR" önceki ürüne ekleniyordu; ürünler silinince indirim alanı "Bölüştürmeye geç"i engelliyordu | Codex'in bu turdaki değişiklikleri incelemesi | Yeni kurallar fazla genişti | Mağaza adında yalnızca OCR hatası izi olan kelimeler ("\|", kelime içinde rakam, Türkçe harfi olmayan büyük harfli kelime, birleşen parçalar) yakın sözlük kelimesine çevriliyor; şube satırı atlanıp üstündeki ad alınıyor; benzer rakam düzeltmesi yalnızca fark toplamın %5'inden küçükse yapılıyor; devam satırı "(" ya da ağırlıkla başlamalı; ürün kalmayınca indirim alanı gizleniyor |
+| "Okunamadı" notları fark edilmiyordu | bütün fotoğraflar | Notlar gri ve küçüktü | Bir şey okunamadıysa ekranın üstünde uyarı simgeli kırmızı bir kutu çıkıyor; alanların altındaki notlar kırmızı. Alan doldurulunca not kayboluyor |
+
+**Düzeltilemeyenler:** "TATLI" uzak çekimde "IAILI"/"JAILI", "HAVLU" buruşuk fişte "HAULC" okunuyor; iki harf yanlış olduğu için sözlük düzeltmiyor (gevşetmek "KOVA" → "KOLA" gibi yanlış düzeltmeler getiriyor). "KÖŞEM" telefonda "KOŞEM" okunuyor. "GÜVEÇTE MANTARLI PIL" ve "DUBAI ÇİKOLATALI PAS" fişte de böyle kısaltılmış (yazarkasa ürün adını 20 karakterde kesiyor). Çok uzak çekimde (test13) telefon hiçbir şey okuyamadı.
+
 **Denenip bırakılan:** Uzak fotoğraflar için fişi fotoğraftan kesip büyüterek ikinci kez OCR'dan geçirmek denendi. Satır sayısı ve güven puanı neredeyse değişmedi (test13'te 2 satırdan 4'e çıktı) ve fiş başına 2–4 saniye ekledi. Sorun çözünürlük değil bulanıklık olduğu için uygulamaya eklenmedi.
 
 **OCR'ın kendi sınırı:** test13 (çok uzak) ve test9'un üst kısmında okunacak metin yok; buruşuk A101'de bir ürünün adı (119,50 TL) telefonda "HCI" diye okundu, emülatörde hiç okunmadı. Bunlar kuralla düzeltilemez; uygulama alanı boş bırakıp nedenini yazıyor.
@@ -122,8 +145,9 @@ Alt ajanın denemesinde düzeltmeden sonra: tek hatalı varyantlarda tarih %94 �
 ## Bilinen sınırlar
 
 - Ayrıştırma kural tabanlıdır (düzenli ifadeler). Kural dışı fiş düzenleri (ör. restoran adisyonları, el yazısı) okunamayabilir; bu durumda onay ekranı alanları boş açar ve kullanıcı elle doldurur.
-- İndirim satırları kalem olarak alınmaz. Kalemler − indirim fiş toplamını tutuyorsa indirim kalemlere tutarları oranında dağıtılır; tutmuyorsa onay ekranı uyarı verir.
-- Fotoğrafta fişin üstünde başka bir kâğıt (etiket, başka fiş) varsa onun yazısı da okunur; o yazı okunaksızsa mağaza alanı boş kalır (test6). Fişi tek başına çekmek gerekir.
+- İndirim satırları kalem olarak alınmaz. Kalemler − indirim fiş toplamını tutuyorsa indirim onay ekranında ayrı gösterilir ve bölüştürmede kalemlere tutarları oranında dağıtılır; tutmuyorsa onay ekranı uyarı verir.
+- Fotoğrafta fişin üstünde başka bir kâğıt (etiket, başka fiş) varsa onun yazısı da okunur. Fişte sahip adı satırı varsa mağaza yine bulunur (test6); yoksa yanlış satır seçilebilir. Fişi tek başına çekmek en iyisidir.
+- Sahip adı yalnızca `receiptFirstNames` listesindeki adlarla tanınır. Mağaza kelimeleri ve semt adları da `receipt_words.dart`'taki sözlükten düzeltilir; listede olmayan bir ad okunduğu gibi kalır.
 - Çok buruşuk fişte mağaza adı ve bazı ürün adları okunamaz (test1, test2). Bilinen bir zincirse adı zincir listesinden bulunur, değilse alan boş kalır. Tutarı okunan ama adı okunamayan ürün boş adla ve "Adı okunamadı" notuyla gelir.
 - Sözlük düzeltmesi yalnızca `lib/utils/receipt_words.dart`'taki kelimelerde çalışır. Sık yanlış okunan bir kelime görülürse oraya eklenir.
 - Çok uzaktan veya bulanık çekilen fotoğrafta (test9, test13) OCR çok az satır okur; bu bir ayrıştırma hatası değildir.

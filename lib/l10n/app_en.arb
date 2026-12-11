@@ -588,6 +588,36 @@
   "@receiptItemNameNotRead": {
     "description": "Shown under an item name field when only the price of the item was read."
   },
+  "receiptCheckWarning": "Some details could not be read. Check the fields with a red note.",
+  "@receiptCheckWarning": {
+    "description": "Warning at the top of the receipt check screen when the store, the date or an item name was not read."
+  },
+  "receiptDiscountLabel": "Discount (₺)",
+  "@receiptDiscountLabel": {
+    "description": "Label of the discount field on the receipt check screen."
+  },
+  "receiptItemsAfterDiscount": "Items: {itemsTotal} − discount: {discount} = {paid} · Receipt total: {total}",
+  "@receiptItemsAfterDiscount": {
+    "description": "The sum of the items, the discount, what is left and the receipt total. All are formatted money.",
+    "placeholders": {
+      "itemsTotal": {
+        "type": "String"
+      },
+      "discount": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDiscountNote": "For the item split, the discount is shared out over the items by their prices.",
+  "@receiptDiscountNote": {
+    "description": "Shown under the discount field on the receipt check screen."
+  },
   "receiptNoItems": "No items were found. You can add them, or continue and split the total equally.",
   "@receiptNoItems": {
     "description": "Shown on the receipt check screen when the item list is empty."

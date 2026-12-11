@@ -956,6 +956,35 @@ abstract class AppLocalizations {
   /// **'Name could not be read'**
   String get receiptItemNameNotRead;
 
+  /// Warning at the top of the receipt check screen when the store, the date or an item name was not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details could not be read. Check the fields with a red note.'**
+  String get receiptCheckWarning;
+
+  /// Label of the discount field on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (₺)'**
+  String get receiptDiscountLabel;
+
+  /// The sum of the items, the discount, what is left and the receipt total. All are formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'Items: {itemsTotal} − discount: {discount} = {paid} · Receipt total: {total}'**
+  String receiptItemsAfterDiscount(
+    String itemsTotal,
+    String discount,
+    String paid,
+    String total,
+  );
+
+  /// Shown under the discount field on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'For the item split, the discount is shared out over the items by their prices.'**
+  String get receiptDiscountNote;
+
   /// Shown on the receipt check screen when the item list is empty.
   ///
   /// In en, this message translates to:

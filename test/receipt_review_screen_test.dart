@@ -154,9 +154,19 @@ void main() {
       ),
     );
 
+    // A box at the top says what to do, and the notes are red.
+    expect(find.textContaining('Check the fields with a red note'), findsOne);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
     expect(find.textContaining('store name could not be read'), findsOne);
     expect(find.textContaining('date could not be read'), findsOneWidget);
     expect(find.text('Name could not be read'), findsOneWidget);
+    final note = tester.widget<Text>(find.text('Name could not be read'));
+    expect(note.style?.color, colorsOf(tester).error);
+
+    // Typing the name takes its note away.
+    await tester.enterText(find.widgetWithText(TextFormField, 'Item'), 'Tatlı');
+    await tester.pumpAndSettle();
+    expect(find.text('Name could not be read'), findsNothing);
 
     // After choosing a date, the date hint goes away.
     await tester.tap(find.text(shownDate(tester, DateTime.now())));
@@ -276,6 +286,60 @@ void main() {
     ).formatMediumDate(DateTime(2025, 3, 14));
     expect(find.text(formDate), findsOne);
     expect(find.text('Total: 125,00 ₺ of 125,00 ₺'), findsOneWidget);
+  });
+
+  testWidgets('A discount is shown apart and shared out for the split', (
+    tester,
+  ) async {
+    await openReview(
+      tester,
+      ParsedReceipt(
+        storeName: 'Komagene',
+        date: DateTime(2026, 11, 15),
+        total: 49901,
+        discount: 17499,
+        items: const [
+          ParsedReceiptItem(name: 'Çiğ Köfte', amount: 61400),
+          ParsedReceiptItem(name: 'Yeşillik', amount: 6000),
+        ],
+      ),
+    );
+
+    // The items keep the prices printed on the receipt.
+    expect(find.widgetWithText(TextFormField, '614,00'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '174,99'), findsOneWidget);
+    expect(
+      find.text(
+        'Items: 674,00 ₺ − discount: 174,99 ₺ = 499,01 ₺ · '
+        'Receipt total: 499,01 ₺',
+      ),
+      findsOneWidget,
+    );
+    expect(checkLineColor(tester), colorsOf(tester).primary);
+
+    await tapContinue(tester);
+    final form = tester.widget<AddExpenseScreen>(find.byType(AddExpenseScreen));
+    expect(form.items.map((item) => item.amount).toList(), [45459, 4442]);
+  });
+
+  testWidgets('Without items the discount does not stop the equal split', (
+    tester,
+  ) async {
+    await openReview(
+      tester,
+      const ParsedReceipt(
+        storeName: 'Komagene',
+        total: 49901,
+        discount: 17499,
+        items: [ParsedReceiptItem(name: 'Çiğ Köfte', amount: 67400)],
+      ),
+    );
+    await tester.tap(find.byTooltip('Remove item'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '174,99'), findsNothing);
+
+    await tapContinue(tester);
+    expect(find.byType(AddExpenseScreen), findsOneWidget);
   });
 
   testWidgets('Continue without items opens the equal split', (tester) async {
