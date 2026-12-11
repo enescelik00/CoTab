@@ -13,6 +13,16 @@ Entry format:
 
 ---
 
+## 2026-12-11 — Receipt parsing, review screen and receipt to expense (Enes Yahya Bodur)
+
+- `lib/utils/receipt_parser.dart`: `parseReceiptText` reads the store name, date (and time), TOPLAM, TOPKDV and the product lines from the raw OCR text of Turkish market receipts; `parseReceiptAmount` reads amounts like `*1.234,56` into kuruş. It never throws; missing fields stay empty. Discount lines are skipped.
+- New receipt review screen (`ReceiptReviewScreen`): photo thumbnail, editable store name, date, total and items (edit, delete, add), VAT shown, and a check row that turns red when the items do not add up to the total. "Continue to split" opens the expense form in the item split with the items, title, amount, date and receipt photo filled in (equal split when there are no items).
+- The preview screen opens the review after reading the text; the raw text stays in a folded section so it can be copied for accuracy tests. After saving, the receipt screens close back to the group screen, which reloads.
+- `AddExpenseScreen` takes optional `initialTitle`, `initialAmount`, `initialDate` and `receiptPath`; `ExpenseService.addExpense` saves `receiptPath`. Expenses with a receipt show a small receipt icon, and the edit form has "View receipt" when the photo is on this phone (`ReceiptPhotoScreen`).
+- English and Turkish texts for the new screens.
+- Tests: parser unit tests, 8 sample receipts in `test/fixtures/receipts/` checked by `receipt_fixtures_test.dart` (prints the accuracy per field), and widget tests for the review flow.
+- Docs: `docs/Fis_Okuma_Dogruluk.md` (measuring OCR accuracy with 20+ real receipts), `docs/Kullanici_Testi.md` (3–5 person user test plan), `docs/Surum_Cikarma.md` (stable APK, version number and tag).
+
 ## 2026-11-28 — Item split (Enes Çelik)
 
 - New split type "Items" in the expense form: add receipt items (name and amount), choose who had each item with chips, and every item is split equally between those people (the payer gets the leftover kuruş of each item). A "Per person" list shows what everybody pays, and the total turns green when the items add up to the expense amount.

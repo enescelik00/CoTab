@@ -132,9 +132,9 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 
 ### Faz 2 — Ek modüller (23 Kasım–11 Aralık)
 
-- Fiş ayrıştırma (toplam, tarih, kalemler) ve düzenlenebilir onay ekranı (Enes Yahya Bodur)
+- [x] Fiş ayrıştırma (mağaza, tarih, toplam, KDV, kalemler) ve düzenlenebilir onay ekranı (Enes Yahya Bodur; lib/utils/receipt_parser.dart, ReceiptReviewScreen)
 - [x] Kalem bazlı bölüştürme arayüzü: harcama formunda "Kalem" bölüştürmesi, her kalem onu alanlar arasında eşit bölünür, düzenlenebilir (Enes Çelik)
-- [ ] Fişten okunan kalemlerin forma aktarılması: ayrıştırılan kalemler AddExpenseScreen(items: ...) ile verilince form Kalem bölüştürmesinde dolu açılır (Enes Yahya Bodur)
+- [x] Fişten okunan kalemlerin forma aktarılması: ayrıştırılan kalemler AddExpenseScreen(items: ...) ile verilince form Kalem bölüştürmesinde dolu açılır (Enes Yahya Bodur)
 - [x] Borç sadeleştirme algoritması ve birim testleri (Enes Çelik; lib/utils/debt_simplifier.dart)
 - [x] "Ödeme yaptım" akışı: grup ekranında Hesaplaşma kartı, önerilen ödemeler, kısmi ödeme, settlements kaydı ve bakiyeye etkisi (Enes Çelik)
 - [x] Harcama düzenleme: harcamaya dokununca dolu form açılır, bölüşümden çıkarılanların payları silinir (Enes Çelik)
@@ -147,14 +147,14 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 
 - Alınan ürünün harcamaya dönüşmesi, modüller arası bağlantılar (Enes Çelik + Ahmet Anıl Çay)
 - Offline senaryolar ve senkron çakışma testleri (Ahmet Anıl Çay)
-- Fiş okuma doğruluğunu 20+ gerçek fişle ölçme ve iyileştirme (Enes Yahya Bodur)
+- Fiş okuma doğruluğunu 20+ gerçek fişle ölçme ve iyileştirme (Enes Yahya Bodur; yöntem docs/Fis_Okuma_Dogruluk.md, 8 örnek fiş testte)
 - Boş durum ekranları, hata mesajları, yükleme durumları, karanlık mod (herkes)
-- 3–5 kişilik gerçek kullanıcı testi (Enes Yahya Bodur)
+- 3–5 kişilik gerçek kullanıcı testi (Enes Yahya Bodur; plan docs/Kullanici_Testi.md)
 - **Kapı 2 (25 Aralık):** özellik dondurma, bundan sonra yalnızca hata düzeltme
 
 ### Faz 4 — Teslim (28 Aralık–son ders)
 
-- Son hata düzeltmeleri ve kararlı APK'nın etiketlenmesi (Enes Yahya Bodur)
+- Son hata düzeltmeleri ve kararlı APK'nın etiketlenmesi (Enes Yahya Bodur; adımlar docs/Surum_Cikarma.md)
 - Demo videosu çekimi ve kurgusu (Ahmet Anıl Çay)
 - Proje raporu: tüm haftalık raporlar, dokümanlar, performans raporu (Enes Çelik)
 - Final sunumu provası, kaynak kod sorularına hazırlık (herkes)

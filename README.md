@@ -18,8 +18,8 @@ CoTab is a mobile app for student houses and travel groups. It brings shared spe
 - [x] Offline-first: everything is saved locally and synced when you're back online
 
 ### Extended
-- [ ] **Receipt scanning (OCR):** read the date, total and VAT from Turkish market receipts, then review and correct before saving
-  - [x] Initial trial: take or choose a receipt photo, preview it, and display raw OCR text in image reading order
+- [x] **Receipt scanning (OCR):** read the date, total and VAT from Turkish market receipts, then review and correct before saving
+  - [x] Take or choose a receipt photo, read the text on the phone, parse store, date, total, VAT and items, check them on a review screen and continue to the item split
 - [x] **Item-level splitting:** assign each item on a receipt to one or more people (items are typed in for now; filling them from a scanned receipt comes with receipt parsing)
 - [ ] **QR invites:** join a group by scanning a QR code
 - [x] **Debt simplification:** settle up with the minimum number of payments, and record "I paid"
@@ -91,7 +91,7 @@ This creates `android/app/google-services.json` and `lib/firebase_options.dart`.
 flutter run
 ```
 
-To try the receipt OCR prototype, open a group and tap the receipt scan icon. Take a photo or choose one from the device gallery, then tap **Read text**. This shows raw text only; receipt fields are not parsed, reviewed or saved as an expense yet. Text was seen in one real-device receipt trial, but recognition accuracy still needs testing with more receipts.
+To scan a receipt, open a group and tap the receipt icon. Take a photo or choose one from the gallery, tap **Read text**, check and correct the store, date, total and items, then tap **Continue to split** to assign the items and save the expense. Accuracy is measured as described in `docs/Fis_Okuma_Dogruluk.md`.
 
 ---
 
