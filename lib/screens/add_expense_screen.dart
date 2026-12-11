@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -10,6 +12,7 @@ import '../utils/expense_categories.dart';
 import '../utils/money.dart';
 import '../utils/split_calculator.dart';
 import '../widgets/item_split_card.dart';
+import 'receipt_photo_screen.dart';
 
 // Asks for the details of an expense and how to split it, then saves it.
 // The same screen adds a new expense and edits an existing one: when
@@ -30,6 +33,12 @@ class AddExpenseScreen extends StatefulWidget {
   // items. For a new expense (for example from a scanned receipt), they
   // start the form in the item split; their ids are not used.
   final List<ExpenseItem> items;
+  // Only for a new expense from a scanned receipt: what the receipt check
+  // screen filled in (amount in kuruş) and the receipt photo on this phone.
+  final String? initialTitle;
+  final int? initialAmount;
+  final DateTime? initialDate;
+  final String? receiptPath;
 
   const AddExpenseScreen({
     super.key,
@@ -39,6 +48,10 @@ class AddExpenseScreen extends StatefulWidget {
     this.expense,
     this.shares = const [],
     this.items = const [],
+    this.initialTitle,
+    this.initialAmount,
+    this.initialDate,
+    this.receiptPath,
   });
 
   @override
@@ -71,12 +84,22 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   bool _isSaving = false;
 
+  // The receipt photo of the expense, if any, and whether the file is on
+  // this phone (a photo taken on another phone is not).
+  String? _receiptPath;
+  bool _hasReceiptPhoto = false;
+
   bool get _isEditing => widget.expense != null;
 
   @override
   void initState() {
     super.initState();
     _formMembers.addAll(widget.members);
+
+    _receiptPath = widget.expense?.receiptPath ?? widget.receiptPath;
+    if (_receiptPath != null) {
+      _hasReceiptPhoto = File(_receiptPath!).existsSync();
+    }
 
     final expense = widget.expense;
     if (expense != null) {
@@ -96,6 +119,17 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     if (expense != null) {
       _fillFormFrom(expense);
       return;
+    }
+
+    // A new expense from a scanned receipt: start with what was read.
+    if (widget.initialTitle != null) {
+      _titleController.text = widget.initialTitle!;
+    }
+    if (widget.initialAmount != null) {
+      _amountController.text = formatMoneyForInput(widget.initialAmount!);
+    }
+    if (widget.initialDate != null) {
+      _expenseDate = widget.initialDate!;
     }
 
     // A new expense with items, for example from a scanned receipt. Like
@@ -417,6 +451,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           splitType: _splitType,
           shares: shares,
           items: items,
+          receiptPath: widget.receiptPath,
         );
       }
       if (mounted) {
@@ -486,6 +521,20 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               _buildCategoryField(texts),
               const SizedBox(height: 16),
               _buildDateField(texts),
+              if (_hasReceiptPhoto) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          ReceiptPhotoScreen(path: _receiptPath!),
+                    ),
+                  ),
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  label: Text(texts.viewReceiptButton),
+                ),
+              ],
               const SizedBox(height: 24),
               Text(
                 texts.splitLabel,

@@ -514,5 +514,90 @@
   "offlineShowingSavedData": "You're offline — showing saved data",
   "@offlineShowingSavedData": {
     "description": "Shown above the group list when the server could not be reached."
+  },
+  "receiptReviewTitle": "Check receipt",
+  "@receiptReviewTitle": {
+    "description": "Title of the screen where the user checks what was read from a receipt."
+  },
+  "receiptStoreLabel": "Store",
+  "@receiptStoreLabel": {
+    "description": "Label of the store name field; it becomes the expense title."
+  },
+  "receiptTotalLabel": "Total (₺)",
+  "@receiptTotalLabel": {
+    "description": "Label of the receipt total field."
+  },
+  "receiptVat": "VAT: {amount}",
+  "@receiptVat": {
+    "description": "The VAT read from the receipt. The amount is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptItemsTitle": "Items",
+  "@receiptItemsTitle": {
+    "description": "Title above the item list on the receipt check screen."
+  },
+  "receiptAddItem": "Add item",
+  "@receiptAddItem": {
+    "description": "Button that adds an item on the receipt check screen."
+  },
+  "receiptItemNameRequired": "Enter a name.",
+  "@receiptItemNameRequired": {
+    "description": "Error under an item name field that is empty."
+  },
+  "receiptItemAmountInvalid": "Enter a valid amount.",
+  "@receiptItemAmountInvalid": {
+    "description": "Error under an item amount field that is empty, zero or not a valid amount."
+  },
+  "receiptItemsTotal": "Items: {itemsTotal} · Receipt total: {total}",
+  "@receiptItemsTotal": {
+    "description": "The sum of the items and the receipt total. Both are formatted money.",
+    "placeholders": {
+      "itemsTotal": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTotalsMatch": "The items match the receipt total.",
+  "@receiptTotalsMatch": {
+    "description": "Shown when the items add up to the receipt total."
+  },
+  "receiptTotalsMismatch": "The items do not add up to the receipt total. Fix the items or the total.",
+  "@receiptTotalsMismatch": {
+    "description": "Shown when the items do not add up to the receipt total."
+  },
+  "receiptNothingRead": "Nothing could be read from this receipt. Please enter the details yourself.",
+  "@receiptNothingRead": {
+    "description": "Shown on the receipt check screen when no store, date, total or item was found."
+  },
+  "receiptNoItems": "No items were found. You can add them, or continue and split the total equally.",
+  "@receiptNoItems": {
+    "description": "Shown on the receipt check screen when the item list is empty."
+  },
+  "receiptContinueButton": "Continue to split",
+  "@receiptContinueButton": {
+    "description": "Main button of the receipt check screen; opens the expense form."
+  },
+  "viewReceiptButton": "View receipt",
+  "@viewReceiptButton": {
+    "description": "Button in the expense form that shows the receipt photo."
+  },
+  "receiptPhotoTitle": "Receipt",
+  "@receiptPhotoTitle": {
+    "description": "Title of the screen that shows a saved receipt photo."
+  },
+  "receiptPhotoMissing": "The receipt photo is not on this phone.",
+  "@receiptPhotoMissing": {
+    "description": "Shown when the saved receipt photo cannot be opened."
+  },
+  "receiptAttached": "Has a receipt photo",
+  "@receiptAttached": {
+    "description": "Screen reader label of the small receipt icon in the expense list."
   }
 }

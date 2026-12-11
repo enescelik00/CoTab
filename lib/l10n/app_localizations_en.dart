@@ -423,4 +423,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineShowingSavedData => 'You\'re offline — showing saved data';
+
+  @override
+  String get receiptReviewTitle => 'Check receipt';
+
+  @override
+  String get receiptStoreLabel => 'Store';
+
+  @override
+  String get receiptTotalLabel => 'Total (₺)';
+
+  @override
+  String receiptVat(String amount) {
+    return 'VAT: $amount';
+  }
+
+  @override
+  String get receiptItemsTitle => 'Items';
+
+  @override
+  String get receiptAddItem => 'Add item';
+
+  @override
+  String get receiptItemNameRequired => 'Enter a name.';
+
+  @override
+  String get receiptItemAmountInvalid => 'Enter a valid amount.';
+
+  @override
+  String receiptItemsTotal(String itemsTotal, String total) {
+    return 'Items: $itemsTotal · Receipt total: $total';
+  }
+
+  @override
+  String get receiptTotalsMatch => 'The items match the receipt total.';
+
+  @override
+  String get receiptTotalsMismatch =>
+      'The items do not add up to the receipt total. Fix the items or the total.';
+
+  @override
+  String get receiptNothingRead =>
+      'Nothing could be read from this receipt. Please enter the details yourself.';
+
+  @override
+  String get receiptNoItems =>
+      'No items were found. You can add them, or continue and split the total equally.';
+
+  @override
+  String get receiptContinueButton => 'Continue to split';
+
+  @override
+  String get viewReceiptButton => 'View receipt';
+
+  @override
+  String get receiptPhotoTitle => 'Receipt';
+
+  @override
+  String get receiptPhotoMissing => 'The receipt photo is not on this phone.';
+
+  @override
+  String get receiptAttached => 'Has a receipt photo';
 }

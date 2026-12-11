@@ -6,7 +6,8 @@ import '../utils/expense_categories.dart';
 import '../utils/money.dart';
 
 // One expense in the list: category icon, title, who paid and when, and
-// the amount on the right. Tapping it calls onTap (edit), pressing and
+// the amount on the right. A receipt icon marks an expense with a receipt
+// photo. Tapping it calls onTap (edit), pressing and
 // holding it calls onLongPress (delete).
 class ExpenseTile extends StatelessWidget {
   final Expense expense;
@@ -36,7 +37,22 @@ class ExpenseTile extends StatelessWidget {
         foregroundColor: colors.onPrimaryContainer,
         child: Icon(categoryIcon(expense.category)),
       ),
-      title: Text(expense.title),
+      // A small receipt icon after the title when the expense was added
+      // from a scanned receipt.
+      title: Row(
+        children: [
+          Flexible(child: Text(expense.title)),
+          if (expense.receiptPath != null) ...[
+            const SizedBox(width: 4),
+            Icon(
+              Icons.receipt_long_outlined,
+              size: 16,
+              color: colors.onSurfaceVariant,
+              semanticLabel: texts.receiptAttached,
+            ),
+          ],
+        ],
+      ),
       subtitle: Text(texts.expensePaidBy(payerName, dateText)),
       trailing: Text(
         formatMoney(expense.amount),

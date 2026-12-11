@@ -3,12 +3,27 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/group.dart';
 import 'receipt_preview_screen.dart';
 
+// First step of receipt scanning: take a photo or choose one.
+// The group data is passed on to the next screens, so the receipt can
+// become an expense of this group. Returns true when an expense was saved.
 class ReceiptCameraScreen extends StatefulWidget {
   final Future<XFile?> Function(ImageSource)? pickImage;
+  // The group, its members and the signed-in user, for the expense form.
+  // Without them (for example in tests) only the photo and text are shown.
+  final Group? group;
+  final List<Map<String, Object?>> members;
+  final String? currentUserId;
 
-  const ReceiptCameraScreen({super.key, this.pickImage});
+  const ReceiptCameraScreen({
+    super.key,
+    this.pickImage,
+    this.group,
+    this.members = const [],
+    this.currentUserId,
+  });
 
   @override
   State<ReceiptCameraScreen> createState() => _ReceiptCameraScreenState();
@@ -30,15 +45,22 @@ class _ReceiptCameraScreenState extends State<ReceiptCameraScreen> {
           ? await widget.pickImage!(source)
           : await ImagePicker().pickImage(source: source);
       if (!mounted || photo == null) return;
-      await Navigator.push(
+      final saved = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
           builder: (context) => ReceiptPreviewScreen(
             photo: photo,
             fromGallery: source == ImageSource.gallery,
+            group: widget.group,
+            members: widget.members,
+            currentUserId: widget.currentUserId,
           ),
         ),
       );
+      // The expense was saved: go back to the group screen as well.
+      if (saved == true && mounted) {
+        Navigator.pop(context, true);
+      }
     } on PlatformException catch (error) {
       if (mounted) {
         setState(() {

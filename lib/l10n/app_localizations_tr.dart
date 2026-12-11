@@ -426,4 +426,66 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get offlineShowingSavedData =>
       'Çevrimdışısın — kayıtlı veriler gösteriliyor';
+
+  @override
+  String get receiptReviewTitle => 'Fişi kontrol et';
+
+  @override
+  String get receiptStoreLabel => 'Mağaza';
+
+  @override
+  String get receiptTotalLabel => 'Toplam (₺)';
+
+  @override
+  String receiptVat(String amount) {
+    return 'KDV: $amount';
+  }
+
+  @override
+  String get receiptItemsTitle => 'Ürünler';
+
+  @override
+  String get receiptAddItem => 'Ürün ekle';
+
+  @override
+  String get receiptItemNameRequired => 'Ürün adını yaz.';
+
+  @override
+  String get receiptItemAmountInvalid => 'Geçerli bir tutar yaz.';
+
+  @override
+  String receiptItemsTotal(String itemsTotal, String total) {
+    return 'Ürünler: $itemsTotal · Fiş toplamı: $total';
+  }
+
+  @override
+  String get receiptTotalsMatch =>
+      'Ürünlerin toplamı fiş toplamıyla eşleşiyor.';
+
+  @override
+  String get receiptTotalsMismatch =>
+      'Ürünlerin toplamı fiş toplamıyla eşleşmiyor. Ürünleri veya toplamı düzelt.';
+
+  @override
+  String get receiptNothingRead =>
+      'Bu fişten bilgi okunamadı. Lütfen bilgileri kendin gir.';
+
+  @override
+  String get receiptNoItems =>
+      'Ürün bulunamadı. Ürün ekleyebilir ya da devam edip toplamı eşit bölüşebilirsin.';
+
+  @override
+  String get receiptContinueButton => 'Bölüştürmeye geç';
+
+  @override
+  String get viewReceiptButton => 'Fişi gör';
+
+  @override
+  String get receiptPhotoTitle => 'Fiş';
+
+  @override
+  String get receiptPhotoMissing => 'Fiş fotoğrafı bu telefonda yok.';
+
+  @override
+  String get receiptAttached => 'Fiş fotoğrafı var';
 }

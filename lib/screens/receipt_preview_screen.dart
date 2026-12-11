@@ -4,18 +4,32 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/group.dart';
 import '../services/receipt_ocr_service.dart';
+import '../utils/receipt_parser.dart';
+import 'receipt_review_screen.dart';
 
+// Second step of receipt scanning: shows the photo and reads its text.
+// When text was found, the receipt check screen opens with what was read.
+// The raw text stays here (folded) so the team can copy it for tests.
+// Returns true when an expense was saved.
 class ReceiptPreviewScreen extends StatefulWidget {
   final XFile photo;
   final Future<String> Function(String)? readText;
   final bool fromGallery;
+  // The group data for the expense form (see ReceiptCameraScreen).
+  final Group? group;
+  final List<Map<String, Object?>> members;
+  final String? currentUserId;
 
   const ReceiptPreviewScreen({
     super.key,
     required this.photo,
     this.readText,
     this.fromGallery = false,
+    this.group,
+    this.members = const [],
+    this.currentUserId,
   });
 
   @override
@@ -44,11 +58,38 @@ class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
     } finally {
       if (mounted) setState(() => _isReading = false);
     }
+
+    // Text was found: check what was read on the next screen.
+    final text = _recognizedText;
+    if (mounted && text != null && text.isNotEmpty) {
+      await _openReview(text);
+    }
+  }
+
+  Future<void> _openReview(String text) async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ReceiptReviewScreen(
+          receipt: parseReceiptText(text),
+          photoPath: widget.photo.path,
+          group: widget.group,
+          members: widget.members,
+          currentUserId: widget.currentUserId,
+        ),
+      ),
+    );
+    // The expense was saved: go back towards the group screen.
+    if (saved == true && mounted) {
+      Navigator.pop(context, true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context)!;
+    final text = _recognizedText;
+
     return Scaffold(
       appBar: AppBar(title: Text(texts.receiptPreviewTitle)),
       body: ListView(
@@ -74,10 +115,18 @@ class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          FilledButton(
-            onPressed: _isReading ? null : _readText,
-            child: Text(texts.receiptReadText),
-          ),
+          // After the text was read, the main button opens the check screen
+          // again, so the text does not have to be read twice.
+          if (text != null && text.isNotEmpty)
+            FilledButton(
+              onPressed: () => _openReview(text),
+              child: Text(texts.receiptReviewTitle),
+            )
+          else
+            FilledButton(
+              onPressed: _isReading ? null : _readText,
+              child: Text(texts.receiptReadText),
+            ),
           if (_isReading) ...[
             const SizedBox(height: 16),
             const Center(child: CircularProgressIndicator()),
@@ -89,15 +138,23 @@ class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
-          if (_recognizedText != null) ...[
-            const SizedBox(height: 24),
-            Text(
-              texts.receiptRecognizedText,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            SelectableText(
-              _recognizedText!.isEmpty ? texts.receiptNoText : _recognizedText!,
+          if (text != null && text.isEmpty) ...[
+            const SizedBox(height: 16),
+            Text(texts.receiptNoText),
+          ],
+          // The raw OCR text, folded. It can be selected and copied.
+          if (text != null && text.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: ExpansionTile(
+                title: Text(texts.receiptRecognizedText),
+                // No lines above and below the tile inside the card.
+                shape: const Border(),
+                collapsedShape: const Border(),
+                expandedAlignment: Alignment.centerLeft,
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [SelectableText(text)],
+              ),
             ),
           ],
         ],

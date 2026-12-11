@@ -865,6 +865,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re offline — showing saved data'**
   String get offlineShowingSavedData;
+
+  /// Title of the screen where the user checks what was read from a receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Check receipt'**
+  String get receiptReviewTitle;
+
+  /// Label of the store name field; it becomes the expense title.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get receiptStoreLabel;
+
+  /// Label of the receipt total field.
+  ///
+  /// In en, this message translates to:
+  /// **'Total (₺)'**
+  String get receiptTotalLabel;
+
+  /// The VAT read from the receipt. The amount is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT: {amount}'**
+  String receiptVat(String amount);
+
+  /// Title above the item list on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get receiptItemsTitle;
+
+  /// Button that adds an item on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get receiptAddItem;
+
+  /// Error under an item name field that is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get receiptItemNameRequired;
+
+  /// Error under an item amount field that is empty, zero or not a valid amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount.'**
+  String get receiptItemAmountInvalid;
+
+  /// The sum of the items and the receipt total. Both are formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'Items: {itemsTotal} · Receipt total: {total}'**
+  String receiptItemsTotal(String itemsTotal, String total);
+
+  /// Shown when the items add up to the receipt total.
+  ///
+  /// In en, this message translates to:
+  /// **'The items match the receipt total.'**
+  String get receiptTotalsMatch;
+
+  /// Shown when the items do not add up to the receipt total.
+  ///
+  /// In en, this message translates to:
+  /// **'The items do not add up to the receipt total. Fix the items or the total.'**
+  String get receiptTotalsMismatch;
+
+  /// Shown on the receipt check screen when no store, date, total or item was found.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be read from this receipt. Please enter the details yourself.'**
+  String get receiptNothingRead;
+
+  /// Shown on the receipt check screen when the item list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items were found. You can add them, or continue and split the total equally.'**
+  String get receiptNoItems;
+
+  /// Main button of the receipt check screen; opens the expense form.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to split'**
+  String get receiptContinueButton;
+
+  /// Button in the expense form that shows the receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt'**
+  String get viewReceiptButton;
+
+  /// Title of the screen that shows a saved receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptPhotoTitle;
+
+  /// Shown when the saved receipt photo cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt photo is not on this phone.'**
+  String get receiptPhotoMissing;
+
+  /// Screen reader label of the small receipt icon in the expense list.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a receipt photo'**
+  String get receiptAttached;
 }
 
 class _AppLocalizationsDelegate
