@@ -1,0 +1,10 @@
+{
+  "migros_1.txt": {"store": "MİGROS TİCARET A.Ş.", "date": "2026-12-05", "total": 3245, "vat": 295, "itemCount": 2},
+  "bim_1.txt": {"store": "BİM", "date": "2026-12-05", "total": 3750, "vat": null, "itemCount": 2},
+  "a101_1.txt": {"store": "A101 YENİ MAĞAZACILIK", "date": "2026-11-28", "total": 6590, "vat": 599, "itemCount": 2},
+  "sok_1.txt": {"store": "ŞOK MARKETLER", "date": null, "total": 10999, "vat": 999, "itemCount": 2},
+  "carrefour_1.txt": {"store": "CARREFOURSA", "date": "2026-12-01", "total": 123456, "vat": 11223, "itemCount": 1},
+  "file_1.txt": {"store": "FİLE MARKET", "date": "2026-10-17", "total": 15000, "vat": null, "itemCount": 2},
+  "eczane_1.txt": {"store": "GÜNEŞ ECZANESİ", "date": "2026-09-03", "total": 8750, "vat": 795, "itemCount": 1},
+  "restoran_1.txt": {"store": "KÖŞE RESTORAN", "date": "2026-08-15", "total": 24000, "vat": null, "itemCount": 2}
+}
