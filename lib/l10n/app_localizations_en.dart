@@ -239,10 +239,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveExpenseButton => 'Save expense';
 
   @override
-  String get expensesTitle => 'Expenses';
+  String get expensesTitle => 'Expenses and payments';
 
   @override
-  String get expensesDeleteHint => 'Press and hold an expense to delete it.';
+  String get expensesDeleteHint =>
+      'Tap an expense to edit it. Press and hold a row to delete it.';
 
   @override
   String get noExpenses =>
@@ -341,6 +342,84 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get receiptNoText =>
       'No text was found. Try again with a clearer photo.';
+
+  @override
+  String get settleUpTitle => 'Settle up';
+
+  @override
+  String get settleUpHint => 'The fewest payments that settle everybody.';
+
+  @override
+  String get allSettledUp => 'Everybody is settled up.';
+
+  @override
+  String get markAsPaid => 'Paid';
+
+  @override
+  String get recordPaymentTitle => 'Record a payment';
+
+  @override
+  String paymentTooHigh(String amount) {
+    return 'The amount can be at most $amount.';
+  }
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get paymentSaved => 'Payment saved.';
+
+  @override
+  String paymentLabel(String date) {
+    return 'Payment · $date';
+  }
+
+  @override
+  String get deletePaymentTitle => 'Delete this payment?';
+
+  @override
+  String get deletePaymentMessage =>
+      'The balances will go back to how they were before this payment.';
+
+  @override
+  String get paymentDeleted => 'Payment deleted.';
+
+  @override
+  String get editExpenseTitle => 'Edit expense';
+
+  @override
+  String get saveChangesButton => 'Save changes';
+
+  @override
+  String get expenseUpdated => 'Expense updated.';
+
+  @override
+  String get splitItems => 'Items';
+
+  @override
+  String get addItemButton => 'Add item';
+
+  @override
+  String get itemNameLabel => 'Item';
+
+  @override
+  String get removeItemTooltip => 'Remove item';
+
+  @override
+  String get itemWhoHadIt => 'Who had it?';
+
+  @override
+  String get itemsPerPerson => 'Per person';
+
+  @override
+  String get splitErrorNoItems => 'Add at least one item.';
+
+  @override
+  String get splitErrorItem =>
+      'Every item needs a name, an amount and at least one person.';
+
+  @override
+  String get splitErrorItemsTotal => 'The items must add up to the total.';
 
   @override
   String get offlineShowingSavedData => 'You\'re offline — showing saved data';

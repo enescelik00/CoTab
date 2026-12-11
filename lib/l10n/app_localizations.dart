@@ -542,16 +542,16 @@ abstract class AppLocalizations {
   /// **'Save expense'**
   String get saveExpenseButton;
 
-  /// Title of the expense list on the group screen.
+  /// Title of the list of expenses and payments on the group screen.
   ///
   /// In en, this message translates to:
-  /// **'Expenses'**
+  /// **'Expenses and payments'**
   String get expensesTitle;
 
   /// Small hint under the expenses title.
   ///
   /// In en, this message translates to:
-  /// **'Press and hold an expense to delete it.'**
+  /// **'Tap an expense to edit it. Press and hold a row to delete it.'**
   String get expensesDeleteHint;
 
   /// Shown on the group screen when the group has no expenses.
@@ -715,6 +715,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No text was found. Try again with a clearer photo.'**
   String get receiptNoText;
+
+  /// Title of the card with the suggested payments on the group screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle up'**
+  String get settleUpTitle;
+
+  /// Small hint under the settle up title.
+  ///
+  /// In en, this message translates to:
+  /// **'The fewest payments that settle everybody.'**
+  String get settleUpHint;
+
+  /// Shown in the settle up card when nobody owes anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody is settled up.'**
+  String get allSettledUp;
+
+  /// Button next to a suggested payment; opens the record payment dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get markAsPaid;
+
+  /// Title of the dialog that saves a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a payment'**
+  String get recordPaymentTitle;
+
+  /// Error when the paid amount is higher than the suggested amount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount can be at most {amount}.'**
+  String paymentTooHigh(String amount);
+
+  /// Button that saves a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// Shown after a payment was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved.'**
+  String get paymentSaved;
+
+  /// Second line of a payment in the expense list.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment · {date}'**
+  String paymentLabel(String date);
+
+  /// Title of the dialog that confirms deleting a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this payment?'**
+  String get deletePaymentTitle;
+
+  /// Text of the dialog that confirms deleting a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'The balances will go back to how they were before this payment.'**
+  String get deletePaymentMessage;
+
+  /// Shown after a payment was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment deleted.'**
+  String get paymentDeleted;
+
+  /// Title of the expense screen when an existing expense is edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get editExpenseTitle;
+
+  /// Button that saves an edited expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChangesButton;
+
+  /// Shown after an edited expense was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense updated.'**
+  String get expenseUpdated;
+
+  /// Split type: every receipt item is split between the people who had it.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get splitItems;
+
+  /// Button that adds a receipt item in the item split.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addItemButton;
+
+  /// Label of the item name field, e.g. 'Süt 1L'.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get itemNameLabel;
+
+  /// Tooltip of the button that removes an item.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get removeItemTooltip;
+
+  /// Label above the people chips of an item.
+  ///
+  /// In en, this message translates to:
+  /// **'Who had it?'**
+  String get itemWhoHadIt;
+
+  /// Title above what every person pays in the item split.
+  ///
+  /// In en, this message translates to:
+  /// **'Per person'**
+  String get itemsPerPerson;
+
+  /// Shown when the item split has no items.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one item.'**
+  String get splitErrorNoItems;
+
+  /// Shown when an item is not complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Every item needs a name, an amount and at least one person.'**
+  String get splitErrorItem;
+
+  /// Shown when the items do not add up to the expense amount.
+  ///
+  /// In en, this message translates to:
+  /// **'The items must add up to the total.'**
+  String get splitErrorItemsTotal;
 
   /// Shown above the group list when the server could not be reached.
   ///

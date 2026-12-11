@@ -241,10 +241,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveExpenseButton => 'Harcamayı kaydet';
 
   @override
-  String get expensesTitle => 'Harcamalar';
+  String get expensesTitle => 'Harcamalar ve ödemeler';
 
   @override
-  String get expensesDeleteHint => 'Silmek için harcamaya basılı tut.';
+  String get expensesDeleteHint =>
+      'Düzenlemek için harcamaya dokun, silmek için satıra basılı tut.';
 
   @override
   String get noExpenses =>
@@ -342,6 +343,85 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get receiptNoText =>
       'Metin bulunamadı. Daha net bir fotoğrafla tekrar dene.';
+
+  @override
+  String get settleUpTitle => 'Hesaplaşma';
+
+  @override
+  String get settleUpHint => 'Herkesin hesabını en az ödemeyle kapatır.';
+
+  @override
+  String get allSettledUp => 'Herkesin hesabı kapalı.';
+
+  @override
+  String get markAsPaid => 'Ödendi';
+
+  @override
+  String get recordPaymentTitle => 'Ödemeyi kaydet';
+
+  @override
+  String paymentTooHigh(String amount) {
+    return 'Tutar en fazla $amount olabilir.';
+  }
+
+  @override
+  String get saveButton => 'Kaydet';
+
+  @override
+  String get paymentSaved => 'Ödeme kaydedildi.';
+
+  @override
+  String paymentLabel(String date) {
+    return 'Ödeme · $date';
+  }
+
+  @override
+  String get deletePaymentTitle => 'Bu ödeme silinsin mi?';
+
+  @override
+  String get deletePaymentMessage =>
+      'Bakiyeler bu ödemeden önceki haline döner.';
+
+  @override
+  String get paymentDeleted => 'Ödeme silindi.';
+
+  @override
+  String get editExpenseTitle => 'Harcamayı düzenle';
+
+  @override
+  String get saveChangesButton => 'Değişiklikleri kaydet';
+
+  @override
+  String get expenseUpdated => 'Harcama güncellendi.';
+
+  @override
+  String get splitItems => 'Kalem';
+
+  @override
+  String get addItemButton => 'Kalem ekle';
+
+  @override
+  String get itemNameLabel => 'Ürün';
+
+  @override
+  String get removeItemTooltip => 'Kalemi sil';
+
+  @override
+  String get itemWhoHadIt => 'Kimler aldı?';
+
+  @override
+  String get itemsPerPerson => 'Kişi başı';
+
+  @override
+  String get splitErrorNoItems => 'En az bir kalem ekle.';
+
+  @override
+  String get splitErrorItem =>
+      'Her kalemin adı, tutarı ve en az bir kişisi olmalı.';
+
+  @override
+  String get splitErrorItemsTotal =>
+      'Kalemlerin toplamı harcama tutarına eşit olmalı.';
 
   @override
   String get offlineShowingSavedData =>

@@ -13,6 +13,46 @@ Entry format:
 
 ---
 
+## 2026-11-28 — Item split (Enes Çelik)
+
+- New split type "Items" in the expense form: add receipt items (name and amount), choose who had each item with chips, and every item is split equally between those people (the payer gets the leftover kuruş of each item). A "Per person" list shows what everybody pays, and the total turns green when the items add up to the expense amount.
+- Saving checks that there is at least one item, that every item has a name, an amount and at least one person, and that the items add up to the total.
+- Items are saved in `expense_items`, and every item and person gets a share in `expense_shares` with `item_id` set (id `itemId_userId`). No database change was needed; both tables exist since version 3.
+- Editing an item split fills the item cards again. Removing an item or switching to another split type soft-deletes the old items and their shares. Deleting an expense now also soft-deletes its items.
+- For receipt scanning (Enes Yahya Bodur): `AddExpenseScreen(items: [...])` with the parsed items opens the form in the item split with the items filled in and shared by everybody at first. The item ids are not used for a new expense.
+- New `ItemSplit` and `splitByItems` in `split_calculator.dart`, new widget `ItemSplitCard` (with `ItemDraft`) in `lib/widgets/item_split_card.dart`, `ExpenseShare.createItemShareId`, `ExpenseService.getItemsOfExpense`.
+- English and Turkish texts for the item split.
+- Tests: `splitByItems` (examples and a check over 200 generated receipts that the totals always add up) and the item split form (cards, chips, per person totals, the three error messages, removing an item, editing, items of a new expense).
+
+## 2026-11-28 — Edit expenses (Enes Çelik)
+
+- Tapping an expense on the group screen opens the expense form filled with it ("Edit expense"); pressing and holding still deletes. The add and edit screens are the same file, `AddExpenseScreen`, with an optional `expense`.
+- `ExpenseService.updateExpense` saves the changed expense with the same id. Shares of people who were taken out of the split are soft-deleted, so they no longer count in the balances. `addExpense` and `updateExpense` share one private `_saveExpense`.
+- Only the share amounts are saved, so `percentagesFromShares` (in `split_calculator.dart`) calculates the percentages back for the form.
+- If the payer or someone in the split has left the group, they are shown as "Unknown" in the form, so their share is not dropped and the payer dropdown does not crash. A category that is not in the list falls back to "Other".
+- Tests: `percentagesFromShares` (examples and a check over 1,300+ amount/percentage combinations that editing without changes gives exactly the same shares) and the edit form (filled fields for all three split types, a payer who left the group, an unknown category).
+
+## 2026-11-28 — Clean up .gitignore (Enes Çelik)
+
+- Removed the rules that were copied from the Flutter SDK's own repository (`/bin/cache/`, `/dev/...`, a bare `version` rule that would hide any file named `version`) and the unused macOS, Windows and Linux sections.
+- Grouped the rest with short comments and added signing keys (`*.keystore`), `.env` and built apps (`*.apk`, `*.aab`, `*.ipa`). The same files as before are ignored; nothing that was committed is affected.
+
+## 2026-11-28 — Debt simplification and settle up (Enes Çelik)
+
+- `lib/utils/debt_simplifier.dart`: `simplifyDebts` turns the balances of a group into a short list of suggested payments ("Ayşe pays Ali 100 TL"). The person who owes the most pays the person who gets back the most, until everybody is at 0; for n people there are at most n − 1 payments. The suggestions are calculated on the phone and not saved.
+- Group screen: a new "Settle up" card lists the suggested payments, or "Everybody is settled up." Tapping "Paid" opens a dialog with the suggested amount already filled in; it can be lowered for a part payment, but not raised. Saving it stores a settlement.
+- `SettlementService` (`lib/services/settlement_service.dart`): add, read and soft-delete payments with `SyncService.saveRow`, so they work offline and reach the other members.
+- `calculateBalances` takes the settlements too: a payment raises the payer's balance and lowers the receiver's. The parameter is optional, so the old calls still work.
+- Payments are shown in the expense list, mixed with the expenses by date ("Ayşe → Ali · Payment"). Press and hold to delete one saved by mistake. The section is now called "Expenses and payments".
+- New widgets: `SuggestedPaymentTile`, `SettlementTile` and `SettleUpDialog`. New `formatMoneyForInput` in `money.dart` fills the amount field ("100,00").
+- English and Turkish texts for the new card, dialog and messages.
+- Tests: debt simplification (worked examples, rules that must hold for every group, one case from expenses to payments), balances with settlements (full and part payment, paying all suggestions settles everybody), the payment dialog and `formatMoneyForInput`.
+- Roadmap: marked PR #6, PR #7, the first presentation and this item as done; Phase 2 items are now checkboxes.
+
+## 2026-11-18 — Fix Android release OCR shrinker rules (Enes Çelik)
+
+- Load app ProGuard rules for release builds and suppress missing-class warnings for the optional non-Latin ML Kit models. Receipt scanning uses only the bundled Latin model.
+
 ## 2026-11-16 — Document receipt OCR prototype (Enes Yahya Bodur)
 
 - Updated the roadmap to show the camera, gallery and raw OCR trial as implemented while keeping receipt parsing and device accuracy checks pending.
