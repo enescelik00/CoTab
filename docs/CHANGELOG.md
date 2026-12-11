@@ -13,6 +13,15 @@ Entry format:
 
 ---
 
+## 2026-12-11 — Receipt names and empty fields after the phone test (Enes Yahya Bodur)
+
+- A store line that OCR read as noise ("Ngz Rd Hal iteas", "BEY0Gt U PROE ÉTEROL") is no longer shown; the store field stays empty and says the name could not be read. On the 15 real photos the store is right on 10 of 14 and wrong on none (before: 9 right, and the crumpled A101 photos showed noise as the store).
+- Known chains (A101, BİM, ŞOK, MİGROS, …) are found with one wrong letter in the top rows or the web address ("ni01 YENI", "al01.com" → A101). The chain list and a list of common receipt words are in the new `lib/utils/receipt_words.dart`.
+- New `lib/utils/receipt_text.dart` cleans item names: "650 Kampanyal: Cig Kofte" → "%50 Kampanyalı Çiğ Köfte", "HAVLC pAKET" → "HAVLU PAKET", "0ŞET" → "POŞET", and "Yo10" at the end is removed. The label helpers moved there from the parser.
+- Parser fixes found by a Codex review and a noise test with 1,092 damaged receipts: VAT is at most a sixth of the total and can be read from the row above its label; a star read as a digit is fixed in the total and the VAT; GENEL TOPLAM, "TOPLAM KDV DAHİL", İSKONTO and KDV MATRAHI are handled; NUTELLA, KARTON BARDAK, TOPKEK, SAAT PİLİ and SAAT KULESİ are no longer taken for labels; times like "19: 25" and dates like "l5/08/2026" are read; a last price without a name is kept when it matches the total.
+- The review screen says why a field is empty: store name not read, date not read (today is chosen), item name not read.
+- Tests for each rule; the photo test also checks that no wrong store name is shown. `docs/Fis_Okuma_Dogruluk.md` lists the errors of this round, their causes and fixes.
+
 ## 2026-12-11 — Receipt reading fixes from 15 real photos (Enes Yahya Bodur)
 
 - 15 real receipt photos (8 receipts, some photographed several times: turned by 90 degrees, tilted, crumpled, far away, blurry) were read with ML Kit on an emulator. On these photos the total was right on 6 of 15 before and on 14 of 15 now; the items add up to the total on 13 of 15 instead of 1.

@@ -467,6 +467,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.';
 
   @override
+  String get receiptStoreNotRead =>
+      'The store name could not be read clearly. You can type it.';
+
+  @override
+  String get receiptDateNotRead =>
+      'The date could not be read, so today is chosen.';
+
+  @override
+  String get receiptItemNameNotRead => 'Name could not be read';
+
+  @override
   String get receiptNoItems =>
       'No items were found. You can add them, or continue and split the total equally.';
 

@@ -471,6 +471,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fişin toplamı okunamadı. Daha iyi sonuç için fişi düz bir yere koyup yakından ve gölgesiz yeniden çekebilir ya da bilgileri kendin girebilirsin.';
 
   @override
+  String get receiptStoreNotRead =>
+      'Mağaza adı net okunamadı, kendin yazabilirsin.';
+
+  @override
+  String get receiptDateNotRead => 'Tarih okunamadı, bugünün tarihi seçildi.';
+
+  @override
+  String get receiptItemNameNotRead => 'Adı okunamadı';
+
+  @override
   String get receiptNoItems =>
       'Ürün bulunamadı. Ürün ekleyebilir ya da devam edip toplamı eşit bölüşebilirsin.';
 

@@ -576,6 +576,18 @@
   "@receiptTotalNotRead": {
     "description": "Shown on the receipt check screen when no total was found."
   },
+  "receiptStoreNotRead": "The store name could not be read clearly. You can type it.",
+  "@receiptStoreNotRead": {
+    "description": "Shown under the store field when no readable store name was found on the receipt."
+  },
+  "receiptDateNotRead": "The date could not be read, so today is chosen.",
+  "@receiptDateNotRead": {
+    "description": "Shown under the date field when no usable date was found on the receipt."
+  },
+  "receiptItemNameNotRead": "Name could not be read",
+  "@receiptItemNameNotRead": {
+    "description": "Shown under an item name field when only the price of the item was read."
+  },
   "receiptNoItems": "No items were found. You can add them, or continue and split the total equally.",
   "@receiptNoItems": {
     "description": "Shown on the receipt check screen when the item list is empty."

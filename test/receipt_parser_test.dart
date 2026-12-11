@@ -321,7 +321,7 @@ YİYECEK  %10 455,00
 TOPLAM  *970,00
 ''');
       expect(parsed.items.map((item) => item.name).toList(), [
-        'CAY',
+        'ÇAY',
         'PATATES TAVA',
         'YİYECEK',
       ]);
@@ -381,6 +381,190 @@ TOPLAM  499,01 TL 1
         parseReceiptText('Mğz Adı: Halitpaşa\nA101 YENİ MAĞAZACILIK').storeName,
         'A101 YENİ MAĞAZACILIK',
       );
+    });
+
+    test('a store name read as noise is left empty', () {
+      // From a crumpled A101 receipt photographed with a phone.
+      for (final input in [
+        'Ngz Rd Hal iteas\nTARIH 10/12/2025',
+        'pd Halitee\nTARIH 10/12/2025',
+        'Ad Ha)itrenE/ Me Kotu H828\nTARIH 10/12/2025',
+        'BEY0Gt U PROE ÉTEROL\nALIIE T kEREM DUFUK AN\nSEHI SILIM CO.',
+      ]) {
+        expect(parseReceiptText(input).storeName, null, reason: input);
+      }
+      expect(
+        parseReceiptText('BEYOGL U PROFiTER0L\nTARIH 13/11/2026').storeName,
+        'BEYOGL U PROFİTEROL',
+      );
+      expect(parseReceiptText('KöŞEM PİLAV').storeName, 'KÖŞEM PİLAV');
+      expect(parseReceiptText('Kahve Durağı').storeName, 'Kahve Durağı');
+    });
+
+    test('a known chain is found when its name was misread', () {
+      expect(
+        parseReceiptText(
+          'Ngz Rd Hal iteas\nni01 YENI\nTARIH 10/12/2025',
+        ).storeName,
+        'A101',
+      );
+      expect(
+        parseReceiptText(
+          'Ad Ha)itret E/\nTARIH 10/12/2025\nTOPLAM 208,00\n'
+          'Tescilli Interne wW, al01. Ccn tr',
+        ).storeName,
+        'A101',
+      );
+      expect(parseReceiptText('MlGROS\nTARIH 10/12/2025').storeName, 'MİGROS');
+    });
+
+    test('misread letters in item names are fixed', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+FİŞ NO 0011
+650 Kampanyal: Cig Kofte  454,59
+Yeşillik (Biuyük) Yo10  44,42
+HAVLC pAKET  29,50
+S 503s YOGUT  119,50
+FLISVERts 0SET  1,00
+1ZGARA KOFTE  %10  380,00
+650 GR PEYNİR  10,00
+ÇAY 1KG  20,00
+TOPLAM  1.059,01
+''');
+      expect(parsed.items.map((item) => item.name).toList(), [
+        '%50 Kampanyalı Çiğ Köfte',
+        'Yeşillik (Büyük)',
+        'HAVLU PAKET',
+        'S 503s YOĞURT',
+        'ALIŞVERİŞ POŞET',
+        'IZGARA KÖFTE',
+        '650 GR PEYNİR',
+        'ÇAY 1KG',
+      ]);
+    });
+
+    test('product names with label words stay items', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+TARİH 10/12/2025
+NUTELLA  95,00
+PASTEL BOYA  40,00
+KARTON BARDAK  25,00
+TOPKEK  15,00
+KEDİ MAMASI  60,00
+SAAT PİLİ  30,00
+TOPLAM  265,00
+''');
+      expect(parsed.items.length, 6);
+      expect(parsed.total, 26500);
+    });
+
+    test('totals and VAT with the wording of other receipts', () {
+      expect(
+        parseReceiptText(
+          'SÜT  50,00\nTOPLAM  50,00\nTOPLAM KDV DAHİL  50,00',
+        ).vat,
+        null,
+      );
+      expect(
+        parseReceiptText(
+          'SÜT  120,00\nTOPLAM  120,00\nİNDİRİM  20,00\nGENEL TOPLAM  100,00',
+        ).total,
+        10000,
+      );
+      final discount = parseReceiptText(
+        'ELMA  60,00\nARMUT  40,00\nİSKONTO  10,00\nTOPLAM  90,00',
+      );
+      expect(discount.itemsTotal, 9000);
+      expect(
+        parseReceiptText(
+          'SÜT  100,00\nKDV MATRAHI  83,33\nKDV  16,67\n'
+          'TOPLAM  100,00',
+        ).vat,
+        1667,
+      );
+    });
+
+    test('a star read as a digit in the total and the VAT', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+TARİH 10/12/2025
+SÜT  *87,50
+TOPKDV  17,95
+TOPLAM  187,50
+KREDİ  *87,50
+''');
+      expect(parsed.total, 8750);
+      expect(parsed.vat, 795);
+    });
+
+    test('a partial card payment does not change the total', () {
+      final parsed = parseReceiptText(
+        'SÜT  120,00\nTOPLAM  120,00\nKREDİ  20,00',
+      );
+      expect(parsed.total, 12000);
+      expect(
+        parseReceiptText(
+          'SÜT  120,00\nTOPLAM  100,00\nTOPLAM KDV DAHİL  120,00',
+        ).total,
+        12000,
+      );
+    });
+
+    test('a price above the VAT label stays an item when it is needed', () {
+      final parsed = parseReceiptText(
+        'MARKET\nSÜT  90,00\n10,00\nTOPKDV  100,00\nTOPLAM  100,00',
+      );
+      expect(parsed.vat, null);
+      expect(parsed.itemsTotal, 10000);
+    });
+
+    test('real words close to a known word are not changed', () {
+      final parsed = parseReceiptText('MARKET\nKOVA  20,00\nTOPLAM  20,00');
+      expect(parsed.items.single.name, 'KOVA');
+      expect(parseReceiptText('ikea\nTARİH 10/12/2025').storeName, 'ikea');
+    });
+
+    test('the VAT amount read alone above its label', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+TARİH 10/12/2025
+SÜT  *207,00
+:1,00
+ALIŞVERİŞ POŞET
+2,22
+TOPKDY  208,00
+TOFLAM  208,00
+''');
+      expect(parsed.vat, 222);
+      expect(parsed.items.map((item) => item.amount).toList(), [20700, 100]);
+    });
+
+    test('a last price without a name is kept when it matches the total', () {
+      final parsed = parseReceiptText(
+        '0013\n*600,00\nTOPKDV  *54,55\n'
+        'TOPLAM  *600,00',
+      );
+      expect(parsed.items.single.name, '');
+      expect(parsed.items.single.amount, 60000);
+    });
+
+    test('times and dates with more OCR mistakes', () {
+      final cases = {
+        '27-11-2026  FIŞ NO 7\nSAAT:  19: 25': DateTime(2026, 11, 27, 19, 25),
+        '27-11-2026  FIŞ HO 7\nSAAT 19 25': DateTime(2026, 11, 27, 19, 25),
+        'TARİH l5/08/2026': DateTime(2026, 8, 15),
+        'TARİH 15/O8/2026': DateTime(2026, 8, 15),
+        'TARİH 28/I1/2026': DateTime(2026, 11, 28),
+      };
+      for (final entry in cases.entries) {
+        expect(
+          parseReceiptText(entry.key).date,
+          entry.value,
+          reason: entry.key,
+        );
+      }
     });
 
     test('empty and garbage text', () {

@@ -1,3 +1,5 @@
+import 'receipt_text.dart';
+
 // One product line read from a receipt. The amount is in kuruş.
 // The name is empty when only the price could be read; the user types it.
 class ParsedReceiptItem {
@@ -46,20 +48,30 @@ final _datePattern = RegExp(
   r'(?<!\d)(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}|20\s\d{2}(?![:\d])|\d{2})|(\d{4}))(?!\d)',
 );
 // Matches a 24-hour time on the same line as a date.
-final _timePattern = RegExp(r'(?<!\d)(\d{1,2}):(\d{2})(?!\d)');
+// OCR may add a space after the colon ("19: 25").
+final _timePattern = RegExp(r'(?<!\d)(\d{1,2}):\s?(\d{2})(?!\d)');
+// Matches a time after SAAT whose colon was lost: "SAAT 19 25".
+final _timeWithoutColonPattern = RegExp(r'^SAAT\W*(\d{1,2})\s(\d{2})(?!\d)');
 // Matches characters that OCR reads instead of 0 or 1 between digits.
-final _zeroLookAlikePattern = RegExp(r'(?<=\d)[)Oo](?=\d)');
-final _oneLookAlikePattern = RegExp(r'(?<=\d)[lLI|](?=\d)');
+// "10.12.2)25", "15/O8/2026", "l5/08/2026" and "28/I1/2026".
+final _zeroLookAlikePattern = RegExp(
+  r'(?<=\d)[)Oo](?=\d)|(?<=[./-])[Oo](?=\d)|(?<![A-Za-z])[Oo](?=\d[./-])',
+);
+final _oneLookAlikePattern = RegExp(
+  r'(?<=\d)[lLI|](?=\d)|(?<=[./-])[lI|](?=\d)|(?<![A-Za-z])[lI|](?=\d[./-])',
+);
 // Matches the VAT rate printed between an item name and its price.
 final _vatRatePattern = RegExp(r'%\s*0?(?:1|8|10|18|20)(?!\d)');
 // Matches a VAT rate at the end of an item name that OCR misread, such as
-// "CAY K10", "YEMEK Z10", "Yiyecek *10", "TATLI 10" or "YİYECEK 9".
+// "CAY K10", "YEMEK Z10", "Yiyecek *10", "Büyük Yo10", "TATLI 10" or
+// "YİYECEK 9".
 final _vatRateEndPattern = RegExp(
-  r'(?:\s+(?:[%*KZOo9]?0?(?:1|8|10|18|20)|9|%))+\s*$',
+  r'(?:\s+(?:[%*KZYOo9]{0,2}0?(?:1|8|10|18|20)|9|%))+\s*$',
 );
 // Matches a plain VAT line such as "KDV  *68,34" or "KDV %20  *68,34",
 // used only when there is no VAT total line. "KDV DAHİL" is not a VAT amount.
-final _vatLinePattern = RegExp(r'^\*?\s*KDV(?!\s*DAH)');
+// "KDV MATRAHI" is the amount without VAT, not the VAT.
+final _vatLinePattern = RegExp(r'^\*?\s*KDV(?!\s*DAH)(?!.*MATRAH)');
 // Matches a quantity row above a product row, such as "2 X 12,50",
 // "9Adt X *25,00", "10,000 LT x 41,00" or "X 14,50" when OCR lost the count.
 final _quantityPattern = RegExp(
@@ -72,16 +84,20 @@ final _invoiceQuantityPattern = RegExp(
 );
 // Matches labels that cannot be product names.
 final _nonItemPattern = RegExp(
-  r'T[O0]PLA[MN]|TOP\s*KDV|KDV|NAKİT|NAKIT|KART|PARA\s*ÜSTÜ|PARA\s*USTU|ÖDENEN|ODENEN|İNDİRİM|INDIRIM|FİŞ|FIŞ|\bZ\s*NO|EKÜ|EKU|TARİH|TARIH|SAAT|MERSİS|MERSIS|VKN|\bVD\b|TEL',
+  r'T[O0]PLA[MN]|TOP\s*KDV|KDV|NAKİT|NAKIT|PARA\s*ÜSTÜ|PARA\s*USTU|ÖDENEN|ODENEN|İNDİRİM|INDIRIM|İSKONTO|ISKONTO|FİŞ|FIŞ|\bZ\s*NO|EKÜ|EKU|TARİH|TARIH|\bSAAT\s*[:\d]|MERSİS|MERSIS|VKN|\bVD\b|\bTEL\s*[:\d]',
 );
 // Matches common header labels and address words while finding the store.
 final _headerPattern = RegExp(
-  r'FİŞ|FIŞ|TARİH|TARIH|SAAT|VKN|VERGİ|VERGI|TEL|MERSİS|MERSIS|\bMAH\b|\bCAD\b|\bSOK\b|NO:|\bV\.?\s?D\b',
+  r'FİŞ|FIŞ|TARİH|TARIH|\bSAAT\s*(?:[:\d]|$)|VKN|VERGİ|VERGI|\bTEL\s*(?:[:\d.]|$)|MERSİS|MERSIS|\bMAH\b|\bCAD\b|\bSOK\b|CADDES|SOKA[KĞ]|MAHALLES|BULVAR|NO:|\bV\.?\s?D\b',
 );
+// Matches the value after a label: "SAAT : 13:46", "FİŞ NO 0029".
+final _labelValuePattern = RegExp(r'[\d:]');
 // Matches bank names printed on the card slip, which are not the store.
 final _bankPattern = RegExp(
   r'GARANTİ|GARANTI|BBVA|AKBANK|ZİRAAT|ZIRAAT|HALKBANK|VAKIFBANK|QNB|ENPARA|KUVEYT|DENİZBANK|DENIZBANK|İŞ BANKASI|IS BANKASI',
 );
+// Matches a web address, where the store chain is often printed.
+final _webAddressPattern = RegExp(r'WW|HTTP|\.COM', caseSensitive: false);
 // Matches letters in a possible store name.
 final _letterPattern = RegExp(r'[A-ZÇĞİÖŞÜ]');
 // Matches the separator between lira and kuruş.
@@ -98,69 +114,16 @@ final _edgeMarksPattern = RegExp(r'^[\s*:;.]+|[\s*:;.]+$');
 final _spacesPattern = RegExp(r'\s+');
 // Matches an S or $ that OCR read instead of 5 after a price star ("*S4,55").
 final _starFivePattern = RegExp(r'(?<=\*\s?)[S$](?=\d)');
-// Matches the words of a label, for the label keys below.
-final _wordPattern = RegExp(r'[^\s:./\-*]+');
-
 String _matchText(String text) => text
     .replaceAll('i', 'İ')
     .replaceAll('ı', 'I')
     .toUpperCase()
     .replaceAll('0', 'O');
 
-// The letters of a label without spaces, Turkish letters and digits that
-// OCR reads instead of letters: "T0PL AM" and "TOPLAM" both become "TOPLAM",
-// "F15 NO" becomes "FISNO". Words that are only digits are dropped.
-String _labelKey(String text) {
-  final key = StringBuffer();
-  for (final match in _wordPattern.allMatches(text)) {
-    final word = match.group(0)!;
-    if (!RegExp(r'[A-Za-zÇĞİÖŞÜçğıöşü$]').hasMatch(word)) continue;
-    for (final char in word.split('')) {
-      final letter = _keyLetters[char] ?? char.toUpperCase();
-      if (RegExp(r'^[A-Z]$').hasMatch(letter)) key.write(letter);
-    }
-  }
-  return key.toString();
-}
-
-const _keyLetters = {
-  'ç': 'C', 'Ç': 'C', 'ğ': 'G', 'Ğ': 'G', 'ı': 'I', 'İ': 'I', 'i': 'I',
-  'ö': 'O', 'Ö': 'O', 'ş': 'S', 'Ş': 'S', 'ü': 'U', 'Ü': 'U',
-  '0': 'O', '1': 'I', '5': 'S', '8': 'B', r'$': 'S',
-  // Accents that OCR adds to plain letters.
-  'Í': 'I', 'í': 'I', 'Ì': 'I', 'ì': 'I', 'É': 'E', 'é': 'E', 'È': 'E',
-  'è': 'E', 'Á': 'A', 'á': 'A', 'À': 'A', 'à': 'A', 'Ó': 'O', 'ó': 'O',
-  'Ú': 'U', 'ú': 'U', 'Ù': 'U', 'ù': 'U', 'ủ': 'U',
-};
-
-// How many letters must be added, removed or changed to turn [a] into [b].
-int _distance(String a, String b) {
-  var previous = List<int>.generate(b.length + 1, (i) => i);
-  for (var i = 1; i <= a.length; i++) {
-    final current = [i];
-    for (var j = 1; j <= b.length; j++) {
-      final change = a[i - 1] == b[j - 1] ? 0 : 1;
-      current.add(
-        [
-          current[j - 1] + 1,
-          previous[j] + 1,
-          previous[j - 1] + change,
-        ].reduce((x, y) => x < y ? x : y),
-      );
-    }
-    previous = current;
-  }
-  return previous[b.length];
-}
-
-// True when [key] is [label] with at most [mistakes] OCR mistakes.
-bool _isLabel(String key, String label, int mistakes) =>
-    key.isNotEmpty && _distance(key, label) <= mistakes;
-
 // True when [key] starts with [label], allowing at most one OCR mistake.
 bool _startsWithLabel(String key, String label) =>
     key.length >= label.length &&
-    _isLabel(key.substring(0, label.length), label, 1);
+    isCloseLabel(key.substring(0, label.length), label, 1);
 
 enum _LineKind {
   vatTotal,
@@ -266,26 +229,32 @@ String _labelPart(String line) {
 
 _LineKind _kindOf(String line) {
   final upper = _matchText(line);
-  final key = _labelKey(_labelPart(line));
+  final key = receiptLabelKey(_labelPart(line));
+  // "TOPLAM KDV DAHİL" is the total with VAT, not the VAT.
+  if (key.contains('DAHIL') && key.contains('TOPLAM')) return _LineKind.total;
+  // Two wrong letters only when KD or DV is still there ("TuPrDV"), so a
+  // product such as "TOPKEK" is not the VAT.
   if (key.contains('TOPKDV') ||
-      key.contains('KDVTOPLAM') ||
-      key.contains('TOPLAMKDV') ||
-      _isLabel(key, 'TOPKDV', 2)) {
+      isCloseLabel(key, 'KDVTOPLAM', 1) ||
+      isCloseLabel(key, 'TOPLAMKDV', 1) ||
+      isCloseLabel(key, 'TOPKDV', 1) ||
+      (isCloseLabel(key, 'TOPKDV', 2) &&
+          (key.contains('KD') || key.contains('DV')))) {
     return _LineKind.vatTotal;
   }
   if (_vatLinePattern.hasMatch(upper)) return _LineKind.plainVat;
-  if (key.contains('INDIRIM')) return _LineKind.discount;
-  if (_isLabel(key, 'TOPLAM', 1) ||
-      key == 'TOP' ||
-      _isLabel(key, 'GENELTOPLAM', 1)) {
+  if (key.contains('INDIRIM') || key.contains('ISKONTO')) {
+    return _LineKind.discount;
+  }
+  if (isCloseLabel(key, 'TOPLAM', 1) || isCloseLabel(key, 'GENELTOPLAM', 1)) {
     return _LineKind.total;
   }
-  if (_isLabel(key, 'ARATOPLAM', 1)) return _LineKind.subtotal;
-  if (_isLabel(key, 'NAKIT', 1) ||
-      _isLabel(key, 'KREDI', 1) ||
-      _isLabel(key, 'KREDIKARTI', 2) ||
-      _isLabel(key, 'KKARTI', 1) ||
-      _isLabel(key, 'ODENEN', 1)) {
+  if (isCloseLabel(key, 'ARATOPLAM', 1)) return _LineKind.subtotal;
+  if (isCloseLabel(key, 'NAKIT', 1) ||
+      isCloseLabel(key, 'KREDI', 1) ||
+      isCloseLabel(key, 'KREDIKARTI', 2) ||
+      isCloseLabel(key, 'KKARTI', 1) ||
+      isCloseLabel(key, 'ODENEN', 1)) {
     return _LineKind.payment;
   }
   // Header rows have no price: "FİŞ NO : 0029", "TARİH 22/11/2026", "SAAT",
@@ -300,11 +269,18 @@ _LineKind _kindOf(String line) {
 // The rows printed between the store and the products: the date, the time
 // and the receipt number ("F15 NO" is "FİŞ NO" read by OCR).
 bool _isReceiptHeader(String line) {
-  final key = _labelKey(line);
-  return _readDate(line) != null ||
-      _startsWithLabel(key, 'FISNO') ||
-      _startsWithLabel(key, 'TARIH') ||
-      _startsWithLabel(key, 'SAAT');
+  final key = receiptLabelKey(line);
+  if (_readDate(line) != null) return true;
+  // "SAAT KULESİ" and "TARIM KREDİ" are names: a label row is the label
+  // alone or has its value (digits, ":") after it.
+  final hasValue = _labelValuePattern.hasMatch(line);
+  for (final label in ['FISNO', 'TARIH', 'SAAT']) {
+    if (_startsWithLabel(key, label) &&
+        (key.length == label.length || hasValue)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // The amount of a quantity row ("4 X 14,50" is 58,00), or null when the
@@ -346,11 +322,12 @@ String _itemName(String text) {
   var name = text;
   final rate = _vatRatePattern.firstMatch(name);
   if (rate != null) name = name.substring(0, rate.start);
-  return name
+  name = name
       .replaceAll(_vatRateEndPattern, '')
       .replaceAll(_edgeMarksPattern, '')
       .replaceAll(_spacesPattern, ' ')
       .trim();
+  return cleanReceiptItemName(name);
 }
 
 // A name needs two letters; "K20" and "0013" are OCR noise, not names.
@@ -383,10 +360,21 @@ ParsedReceipt parseReceiptText(String text) {
     final letters = _letterPattern.allMatches(upper).length;
     final digits = _digitPattern.allMatches(line).length;
     if (letters < 3 || letters <= digits) continue;
-    storeName = line;
     storeIndex = i;
+    // A badly read name ("Ngz Rd Hal iteas") is not shown; the user types
+    // it. The rows below are the owner and the address, not the store.
+    if (isReadableStoreName(line)) storeName = cleanStoreName(line);
     break;
   }
+  // When the name could not be read, a known chain is looked for in the top
+  // rows and in the web address, even when OCR read it badly ("ni01 YENI"
+  // and "al01.com" are A101).
+  storeName ??= findStoreChain([
+    for (var i = 0; i < lines.length && i < 4; i++)
+      if (_endPrice(lines[i]) == null) lines[i],
+    for (final line in lines)
+      if (_webAddressPattern.hasMatch(line)) line,
+  ]);
 
   DateTime? date;
   int? total;
@@ -400,9 +388,10 @@ ParsedReceipt parseReceiptText(String text) {
     if (date == null) {
       date = _readDate(lines[i]);
       // Many receipts print the time on the next row: "SAAT : 22:17:07".
-      final time = i + 1 < lines.length
-          ? _timePattern.firstMatch(lines[i + 1])
-          : null;
+      final next = i + 1 < lines.length ? _matchText(lines[i + 1]) : '';
+      final time =
+          _timePattern.firstMatch(next) ??
+          _timeWithoutColonPattern.firstMatch(next);
       if (date != null &&
           !_timePattern.hasMatch(lines[i]) &&
           time != null &&
@@ -426,7 +415,15 @@ ParsedReceipt parseReceiptText(String text) {
         final amount = _lineAmount(lines[i]);
         if (amount != null) plainVat = (plainVat ?? 0) + amount;
       case _LineKind.total:
-        total ??= _labelAmount(lines, i);
+        // GENEL TOPLAM and "TOPLAM KDV DAHİL" are printed after TOPLAM and
+        // are what was paid.
+        final amount = _labelAmount(lines, i);
+        final key = receiptLabelKey(lines[i]);
+        if (key.startsWith('GENEL') || key.contains('DAHIL')) {
+          total = amount ?? total;
+        } else {
+          total ??= amount;
+        }
       case _LineKind.subtotal:
         subtotal ??= _labelAmount(lines, i);
       case _LineKind.payment:
@@ -434,7 +431,7 @@ ParsedReceipt parseReceiptText(String text) {
       case _LineKind.discount:
         final amount = _lineAmount(lines[i]);
         if (amount == null) break;
-        if (_labelKey(lines[i]).startsWith('TOPLAM')) {
+        if (receiptLabelKey(lines[i]).startsWith('TOPLAM')) {
           totalDiscount = amount;
         } else {
           discount = (discount ?? 0) + amount;
@@ -446,17 +443,65 @@ ParsedReceipt parseReceiptText(String text) {
   }
   total ??= subtotal ?? paymentTotal;
 
-  // VAT is part of the total, so a bigger amount is a misread row.
+  // VAT is at most 20% of the price without VAT, so at most a sixth of the
+  // total. A bigger amount is a misread row or a star read as a digit.
   int? vat;
   if (plainVat != null) vatAmounts.add(plainVat);
   for (final amount in vatAmounts) {
-    if (total == null || amount < total) {
+    if (_isVatOf(amount, total)) {
       vat = amount;
       break;
     }
+    final starFixed = _withoutFirstDigit(amount);
+    // An amount equal to the total is the total read on the wrong row.
+    if (total != null &&
+        amount < total &&
+        starFixed != null &&
+        _isVatOf(starFixed, total)) {
+      vat = starFixed;
+      break;
+    }
+  }
+  // On a crumpled receipt the VAT amount may be read alone on the row
+  // above its label ("2,22" and "TOPKDY 208,00"). That row is not an item.
+  final skipRows = <int>{};
+  final vatRow = kinds.indexOf(_LineKind.vatTotal);
+  if (vat == null && vatRow > 0) {
+    final above = lines[vatRow - 1];
+    final price = _endPrice(above);
+    final amount = price == null ? null : _priceAmount(price);
+    if (amount != null &&
+        above.substring(0, price!.start).trim().isEmpty &&
+        total != null &&
+        _isVatOf(amount, total)) {
+      vat = amount;
+      skipRows.add(vatRow - 1);
+    }
   }
 
-  final items = _readItems(lines, kinds, storeIndex);
+  var items = _readItems(lines, kinds, storeIndex, skipRows, total);
+  // The amount above the label was a price after all: without it the
+  // items do not match the total.
+  if (skipRows.isNotEmpty && _sumOf(items) != total) {
+    vat = null;
+    items = _readItems(lines, kinds, storeIndex, {}, total);
+  }
+
+  // The star before a price is sometimes read as a digit ("*87,50" as
+  // "187,50"). When the card payment and the items both show the amount
+  // without that digit, it is the real total. A partial card payment does
+  // not change the total.
+  if (total != null &&
+      paymentTotal != null &&
+      _withoutFirstDigit(total) == paymentTotal &&
+      _sumOf(items) == paymentTotal) {
+    total = paymentTotal;
+    // The VAT row may have the same misread star ("17,95" for "*7,95").
+    if (vat != null && !_isVatOf(vat, total)) {
+      final starFixed = _withoutFirstDigit(vat);
+      vat = starFixed != null && _isVatOf(starFixed, total) ? starFixed : null;
+    }
+  }
   _fixItems(items, total, totalDiscount ?? discount);
 
   return ParsedReceipt(
@@ -474,6 +519,8 @@ List<ParsedReceiptItem> _readItems(
   List<String> lines,
   List<_LineKind> kinds,
   int storeIndex,
+  Set<int> skipRows,
+  int? total,
 ) {
   const summaryKinds = [
     _LineKind.vatTotal,
@@ -489,8 +536,11 @@ List<ParsedReceiptItem> _readItems(
       break;
     }
   }
+  // Header rows come before the first price. A product name with "TEL" or
+  // "SAAT" in it further down does not move the start.
   var start = storeIndex + 1;
   for (var i = start; i < end; i++) {
+    if (_endPrice(lines[i]) != null || _quantityRow(lines[i]) != null) break;
     if (kinds[i] == _LineKind.header) start = i + 1;
   }
 
@@ -503,6 +553,7 @@ List<ParsedReceiptItem> _readItems(
   var waitingFromQuantity = false;
 
   for (var i = start; i < end; i++) {
+    if (skipRows.contains(i)) continue;
     final line = lines[i];
     final upper = _matchText(line);
 
@@ -552,7 +603,30 @@ List<ParsedReceiptItem> _readItems(
       waitingFromQuantity = false;
     }
   }
+  // A last price without a name ("*600,00" on a far photo) is kept when it
+  // makes the items match the total.
+  if (waitingAmount != null && total != null) {
+    final sum = items.fold(0, (sum, item) => sum + item.amount);
+    if (sum + waitingAmount == total) {
+      items.add(ParsedReceiptItem(name: '', amount: waitingAmount));
+    }
+  }
   return items;
+}
+
+int _sumOf(List<ParsedReceiptItem> items) =>
+    items.fold(0, (sum, item) => sum + item.amount);
+
+// True when [amount] can be the VAT of [total].
+bool _isVatOf(int amount, int? total) =>
+    amount > 0 && (total == null || amount * 6 <= total + 6);
+
+// The amount without its first digit, for a star read as a digit:
+// 18750 gives 8750. Null for amounts under 10,00.
+int? _withoutFirstDigit(int amount) {
+  final digits = amount.toString();
+  if (digits.length < 4) return null;
+  return int.parse(digits.substring(1));
 }
 
 // Fixes item amounts with the printed total when the difference has a

@@ -938,6 +938,24 @@ abstract class AppLocalizations {
   /// **'The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.'**
   String get receiptTotalNotRead;
 
+  /// Shown under the store field when no readable store name was found on the receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'The store name could not be read clearly. You can type it.'**
+  String get receiptStoreNotRead;
+
+  /// Shown under the date field when no usable date was found on the receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'The date could not be read, so today is chosen.'**
+  String get receiptDateNotRead;
+
+  /// Shown under an item name field when only the price of the item was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Name could not be read'**
+  String get receiptItemNameNotRead;
+
   /// Shown on the receipt check screen when the item list is empty.
   ///
   /// In en, this message translates to:

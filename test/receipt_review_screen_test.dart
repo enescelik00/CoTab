@@ -140,6 +140,30 @@ void main() {
     expect(find.text('The items match the receipt total.'), findsOneWidget);
     expect(checkLineColor(tester), colorsOf(tester).primary);
     expect(find.textContaining('total could not be read'), findsNothing);
+    expect(find.textContaining('could not be read'), findsNothing);
+  });
+
+  testWidgets('Fields that were not read say why they are empty', (
+    tester,
+  ) async {
+    await openReview(
+      tester,
+      const ParsedReceipt(
+        total: 60000,
+        items: [ParsedReceiptItem(name: '', amount: 60000)],
+      ),
+    );
+
+    expect(find.textContaining('store name could not be read'), findsOne);
+    expect(find.textContaining('date could not be read'), findsOneWidget);
+    expect(find.text('Name could not be read'), findsOneWidget);
+
+    // After choosing a date, the date hint goes away.
+    await tester.tap(find.text(shownDate(tester, DateTime.now())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('date could not be read'), findsNothing);
   });
 
   testWidgets('A missing date starts as today', (tester) async {

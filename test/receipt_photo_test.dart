@@ -140,14 +140,15 @@ String? _dateOnly(DateTime? date) {
   return '${date.year}-$month-$day';
 }
 
-// Capital letters only, so "BEYOGL U PROFiTER0L" contains "PROFITEROL".
+// Capital letters and digits only, so "BEYOGL U PROFiTER0L" contains
+// "PROFITEROL".
 String _letters(String text) => text
     .toUpperCase()
     .replaceAll('0', 'O')
     .replaceAll('İ', 'I')
     .replaceAll('Ş', 'S')
     .replaceAll('Ö', 'O')
-    .replaceAll(RegExp('[^A-Z]'), '');
+    .replaceAll(RegExp('[^A-Z0-9]'), '');
 
 void main() {
   test('real receipt photo accuracy', () {
@@ -156,6 +157,7 @@ void main() {
     var vats = 0;
     var itemCounts = 0;
     var stores = 0;
+    var wrongStores = 0;
     var checkedStores = 0;
 
     for (final entry in _receipts.entries) {
@@ -167,8 +169,12 @@ void main() {
       if (parsed.items.length == expected.items) itemCounts++;
       if (expected.store != null) {
         checkedStores++;
-        if (_letters(parsed.storeName ?? '').contains(expected.store!)) {
+        if (_letters(
+          parsed.storeName ?? '',
+        ).contains(_letters(expected.store!))) {
           stores++;
+        } else if (parsed.storeName != null) {
+          wrongStores++;
         }
       }
 
@@ -188,9 +194,11 @@ void main() {
     // items 5/15, and the items added up to the total on 1 photo of 15.
     expect(totals, greaterThanOrEqualTo(14));
     expect(dates, greaterThanOrEqualTo(13));
-    expect(vats, greaterThanOrEqualTo(12));
-    expect(itemCounts, greaterThanOrEqualTo(13));
-    expect(stores, greaterThanOrEqualTo(9));
+    expect(vats, greaterThanOrEqualTo(13));
+    expect(itemCounts, greaterThanOrEqualTo(14));
+    expect(stores, greaterThanOrEqualTo(10));
+    // A store name that cannot be read is left empty, never shown as noise.
+    expect(wrongStores, 0);
   });
 
   test('a receipt turned by 90 degrees is read like a straight one', () {

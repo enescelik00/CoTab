@@ -43,9 +43,13 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
   final _storeController = TextEditingController();
   final _totalController = TextEditingController();
   late DateTime _date;
+  // True when no usable date was read; a hint says today is chosen.
+  bool _dateNotRead = true;
   // One draft for every item. Only the name and amount fields are used
   // here; who had the item is chosen later in the expense form.
   final List<ItemDraft> _items = [];
+  // Items whose price was read but whose name was not.
+  final Set<ItemDraft> _unreadNames = {};
 
   @override
   void initState() {
@@ -65,12 +69,16 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
         !readDate.isAfter(_date) &&
         !readDate.isBefore(DateTime(2020))) {
       _date = readDate;
+      _dateNotRead = false;
     }
 
     for (final item in receipt.items) {
-      _items.add(
-        ItemDraft(name: item.name, amount: formatMoneyForInput(item.amount)),
+      final draft = ItemDraft(
+        name: item.name,
+        amount: formatMoneyForInput(item.amount),
       );
+      _items.add(draft);
+      if (item.name.isEmpty) _unreadNames.add(draft);
     }
   }
 
@@ -112,6 +120,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
     }
     setState(() {
       _date = picked;
+      _dateNotRead = false;
     });
   }
 
@@ -124,6 +133,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
   void _removeItem(ItemDraft item) {
     setState(() {
       _items.remove(item);
+      _unreadNames.remove(item);
     });
     // The text fields are taken off the screen in the next build; free the
     // controllers only after that (same as in the expense form).
@@ -221,7 +231,14 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
               ],
               TextFormField(
                 controller: _storeController,
-                decoration: InputDecoration(labelText: texts.receiptStoreLabel),
+                // Says why the field is empty, so the user knows to type it.
+                decoration: InputDecoration(
+                  labelText: texts.receiptStoreLabel,
+                  helperText: widget.receipt.storeName == null
+                      ? texts.receiptStoreNotRead
+                      : null,
+                  helperMaxLines: 2,
+                ),
                 textCapitalization: TextCapitalization.words,
               ),
               const SizedBox(height: 16),
@@ -297,6 +314,8 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: texts.expenseDateLabel,
+          helperText: _dateNotRead ? texts.receiptDateNotRead : null,
+          helperMaxLines: 2,
           suffixIcon: const Icon(Icons.calendar_today),
         ),
         child: Text(dateText),
@@ -318,7 +337,12 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
             flex: 3,
             child: TextFormField(
               controller: item.nameController,
-              decoration: InputDecoration(labelText: texts.itemNameLabel),
+              decoration: InputDecoration(
+                labelText: texts.itemNameLabel,
+                helperText: _unreadNames.contains(item)
+                    ? texts.receiptItemNameNotRead
+                    : null,
+              ),
               textCapitalization: TextCapitalization.sentences,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {

@@ -63,6 +63,7 @@ En az 20 fiş; en az 5 farklı zincir (ör. Migros, BİM, A101, ŞOK, CarrefourS
 | 0 (örnek fişler) | Aralık 2026 | `test/fixtures/receipts` | `receipt_fixtures_test` çıktısına bak | | | | |
 | 1 (gerçek fotoğraflar, düzeltmeden önce) | 11.12.2026 | 15 fotoğraf, 8 fiş | 6/15 | 9/15 | 7/15 | ölçülmedi | 5/15 (toplamı tutan 1/15) |
 | 2 (gerçek fotoğraflar, düzeltmeden sonra) | 11.12.2026 | 15 fotoğraf, 8 fiş | 14/15 | 13/15 | 12/15 | 9/14 | 13/15 (toplamı tutan 13/15) |
+| 3 (telefon testinden sonra) | 11.12.2026 | 15 fotoğraf, 8 fiş | 14/15 | 13/15 | 13/15 | 10/14, yanlış mağaza adı 0 | 14/15 (toplamı tutan 14/15) |
 
 Tur 1 ve 2'nin fotoğrafları: A101 (buruşuk, 2 çekim), Cankurtaran Sosyal Tesisleri (10 kalem), Köşem Pilav, Chef, bir restoran fişi, Beyoğlu Profiterol (yan, eğik, uzak ve bulanık, 4 çekim), Mevsim Balık Sofrası (3 çekim, biri çok uzaktan) ve indirimli bir e-arşiv faturası (2 çekim).
 
@@ -84,6 +85,31 @@ Tur 1 ve 2'nin fotoğrafları: A101 (buruşuk, 2 çekim), Cankurtaran Sosyal Tes
 | Mağaza "TuPKDV *54,55", "VLNIBO 5NA V D.", "Garanti BBVA" | test9, test10, test13 | İlk satırlar fişin üst kısmı değildi | Fiyatlı satırlar, vergi dairesi (V.D.), ":" içeren etiket satırları ve banka adları mağaza sayılmıyor |
 | Uzaktan çekilen fotoğrafta ekran boş kaldı | test13 | OCR yalnızca 2 satır okudu | Toplam okunamazsa onay ekranı fişi düz, yakından ve gölgesiz yeniden çekmeyi öneriyor |
 
+## Telefon testinde kalan hatalar (11.12.2026, 3. tur)
+
+Aynı fotoğraflar telefonda emülatörden biraz farklı okunuyor, bu yüzden kurallar tek bir okumaya göre değil, hata türüne göre yazıldı. Ayrıca iki bağımsız inceleme yapıldı: Codex ayrıştırıcıyı satır satır inceledi, bir Claude alt ajanı 9 örnek fişten 1.092 bozuk varyant ve 32 elle yazılmış zor fişle ayrıştırıcıyı denedi.
+
+| Hata | Görüldüğü yer | Neden | Çözüm |
+| --- | --- | --- | --- |
+| Mağaza "Ngz Rd Hal iteas", "pd Halitee", "Ad Ha)itrenE/ Me Kotu H828", "BEY0Gt U PROE ÉTEROL" | buruşuk A101, uzak Profiterol | Buruşuk ya da bulanık başlığı OCR harf harf yanlış okuyor; eski kural ilk harfli satırı mağaza sayıyordu | Okunaksız satır (kelime ortasında küçük-büyük harf karışımı, harf arasında rakam, ")" ya da "/" gibi işaretler) mağaza sayılmıyor ve alttaki sahip/adres satırına geçilmiyor. Alan boş kalıyor, altında "Mağaza adı net okunamadı" yazıyor |
+| A101 bulunamadı | buruşuk A101 | Zincir adı "ni01 YENI", web adresi "al01.com" olarak okundu | Bilinen zincirler (A101, BİM, ŞOK, MİGROS, CARREFOURSA, …) üst satırlarda ve web adresinde bir harf hatasıyla aranıyor (`receipt_words.dart`) |
+| "650 Kampanyal: Cig Kofte", "9650 …", "Yeşillik (Biuyük) Yo10" | Trendyol faturası | "%" → "6"/"96", "ı" → ":", "ü" → "iu"; KDV oranı "%10" → "Yo10" | Baştaki "650"/"9650" "%50" yapılıyor (ardından GR/KG gelmiyorsa); kelime sonundaki ":" "ı" oluyor; sık kelimeler sözlükle düzeltiliyor; "Yo10" gibi oranlar siliniyor → "%50 Kampanyalı Çiğ Köfte", "Yeşillik (Büyük)" |
+| "HAVLC pAKET", "S 503s YOGUT", "FLISVERts 0SET", "1ZGARA KOFTE", "VEMEK" | A101, Cankurtaran, Balık | Bir-iki harf yanlış okunuyor | Kelime içindeki 0/1 → O/I; sözlükteki bir kelimeye 1 (7+ harfte 2) harf uzaklıktaysa doğru yazılışı alınıyor → "HAVLU PAKET", "S 503s YOĞURT", "ALIŞVERİŞ POŞET", "IZGARA KÖFTE", "YEMEK". İki kelimeye eşit yakınsa dokunulmuyor |
+| KDV 2,22 okunmadı | buruşuk A101 (test2) | 2,22 TOPKDV satırının bir üstüne düştü, TOPKDV satırına toplam (208,00) kaydı | KDV toplamın 1/6'sından büyük olamaz (en çok %20); etiketin kendi tutarı olmazsa hemen üstteki tek başına tutar KDV sayılıyor ve ürün olarak alınmıyor |
+| Uzak fotoğrafta ürün yok | test9 | Ürün adı hiç okunmadı, yalnızca "*600,00" var | Adı olmayan son fiyat kalemleri toplamla eşitliyorsa boş adlı ürün olarak geliyor; altında "Adı okunamadı" yazıyor |
+| Saat okunmadı | test11, test12 | "19: 25", "SAAT 19 25" | İki noktadan sonraki boşluk ve SAAT satırında iki noktasız saat kabul ediliyor |
+| NUTELLA, PASTEL, KARTON BARDAK, TOPKEK, KEDİ MAMASI, SAAT PİLİ ürün listesinden düştü | alt ajanın zor fişleri | TEL, KART, SAAT kelime içinde aranıyordu; TOPKDV ve KREDİ etiketleri çok gevşekti | Kelime sınırı; kısa etiketlerde (TOPLAM, KREDİ, NAKİT) harf sayısı aynı olmalı; TOPKDV'de 2 hata yalnızca KD veya DV duruyorsa |
+| Önceki ürünler kayboldu | alt ajanın zor fişleri | Ürün adında TEL/SAAT varsa satır başlık sayılıp ürün başlangıcı ileri alınıyordu | Başlık satırları yalnızca ilk fiyattan önceyse sayılıyor |
+| Toplam veya KDV yanlış | alt ajanın zor fişleri | GENEL TOPLAM, "TOPLAM KDV DAHİL", İSKONTO, KDV MATRAHI, "*87,50" → "187,50" | GENEL TOPLAM önceki TOPLAM'ın yerine geçiyor; "KDV DAHİL" toplam sayılıyor; İSKONTO indirim; MATRAH KDV değil; toplamın ilk rakamı atılınca kart ödemesine eşitse düzeltiliyor |
+| Tarih boş ya da yanlış gün | alt ajanın varyantları | "l5/08/2026", "15/O8/2026", "28/I1/2026" | Tarih sayısının kenarındaki l, I ve O da rakam sayılıyor |
+| Kısmi kart ödemesi toplamı değiştiriyordu; KDV etiketinin üstündeki ürün fiyatı KDV sanılıyordu; "TOPLAM KDV DAHİL" önceki TOPLAM'ı geçmiyordu; "KOVA" → "KOLA"; küçük harfli "ikea" mağaza sayılmıyordu | Codex'in bu turdaki değişiklikleri incelemesi | Yeni kurallar fazla genişti | Toplamdaki yıldız düzeltmesi yalnızca kart ödemesi ve kalemler aynı tutarı gösterirse yapılıyor; üstteki tutar ancak onsuz kalemler toplamı tutarsa KDV sayılıyor; "KDV DAHİL" toplamı geçerli; 4 harfli kelimelerde harf değişimi düzeltilmiyor, yalnızca eksik harf; tamamı küçük harfli ad okunaklı sayılıyor |
+
+Alt ajanın denemesinde düzeltmeden sonra: tek hatalı varyantlarda tarih %94 → %96, KDV %92 → %96; 2-3 hatalı varyantlarda tarih %91 → %95, KDV %87 → %93. Elle yazılmış 32 zor fişten 27'si yanlış okunuyordu, şimdi 10'u beklenenden farklı. İkisi aslında daha doğru ("SAAT PILI" → "SAAT PİLİ", "SOK MARKETLER" → "ŞOK MARKETLER"), çoğu bilerek bırakıldı: "MARLBORO 20" sonundaki sayı KDV oranı sanılıp siliniyor, "CAFE: LİMAN" gibi ":" içeren satır mağaza sayılmıyor, son kullanma tarihi fiş tarihinden önce yazılmışsa o seçiliyor.
+
+**Denenip bırakılan:** Uzak fotoğraflar için fişi fotoğraftan kesip büyüterek ikinci kez OCR'dan geçirmek denendi. Satır sayısı ve güven puanı neredeyse değişmedi (test13'te 2 satırdan 4'e çıktı) ve fiş başına 2–4 saniye ekledi. Sorun çözünürlük değil bulanıklık olduğu için uygulamaya eklenmedi.
+
+**OCR'ın kendi sınırı:** test13 (çok uzak) ve test9'un üst kısmında okunacak metin yok; buruşuk A101'de bir ürünün adı (119,50 TL) telefonda "HCI" diye okundu, emülatörde hiç okunmadı. Bunlar kuralla düzeltilemez; uygulama alanı boş bırakıp nedenini yazıyor.
+
 ## Çekim koşulları
 
 ## Hata çıkınca ne yapılır?
@@ -97,7 +123,8 @@ Tur 1 ve 2'nin fotoğrafları: A101 (buruşuk, 2 çekim), Cankurtaran Sosyal Tes
 
 - Ayrıştırma kural tabanlıdır (düzenli ifadeler). Kural dışı fiş düzenleri (ör. restoran adisyonları, el yazısı) okunamayabilir; bu durumda onay ekranı alanları boş açar ve kullanıcı elle doldurur.
 - İndirim satırları kalem olarak alınmaz. Kalemler − indirim fiş toplamını tutuyorsa indirim kalemlere tutarları oranında dağıtılır; tutmuyorsa onay ekranı uyarı verir.
-- Fotoğrafta fişin yanında başka bir kâğıt (etiket, başka fiş) varsa onun yazısı da okunur; mağaza adı yanlış gelebilir (test6). Fişi tek başına çekmek gerekir.
-- Çok buruşuk fişte mağaza adı ve bazı ürün adları okunamaz (test1, test2). Tutarı okunan ama adı okunamayan ürün boş adla gelir, kullanıcı adını yazar.
+- Fotoğrafta fişin üstünde başka bir kâğıt (etiket, başka fiş) varsa onun yazısı da okunur; o yazı okunaksızsa mağaza alanı boş kalır (test6). Fişi tek başına çekmek gerekir.
+- Çok buruşuk fişte mağaza adı ve bazı ürün adları okunamaz (test1, test2). Bilinen bir zincirse adı zincir listesinden bulunur, değilse alan boş kalır. Tutarı okunan ama adı okunamayan ürün boş adla ve "Adı okunamadı" notuyla gelir.
+- Sözlük düzeltmesi yalnızca `lib/utils/receipt_words.dart`'taki kelimelerde çalışır. Sık yanlış okunan bir kelime görülürse oraya eklenir.
 - Çok uzaktan veya bulanık çekilen fotoğrafta (test9, test13) OCR çok az satır okur; bu bir ayrıştırma hatası değildir.
 - ML Kit yalnızca Latin alfabesi modeliyle çalışır ve cihaz üzerinde çalışır; internet gerekmez.
