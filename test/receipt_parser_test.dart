@@ -179,6 +179,69 @@ K.KARTI *240,00''',
       });
     }
 
+    test('fuel receipt with the top cut off', () {
+      // A real receipt photo: the store name is not in the picture, the
+      // quantity row has a decimal amount and a unit, and VAT is a plain
+      // KDV line without TOPKDV.
+      final parsed = parseReceiptText(r'''
+15-01-2024  13:20
+Fiş No:0028
+TANKERIÖZEL NAKLİYE ARAÇLARI
+VASITASIYLA YAPILAN SATIŞ
+10,000 LT x 41,00
+MOTORİN  %20  *410,00
+KDV  *68,34
+TOPLAM  *410,00
+NAKİT  *410,00
+''');
+      expect(parsed.storeName, null);
+      expect(parsed.date, DateTime(2024, 1, 15, 13, 20));
+      expect(parsed.total, 41000);
+      expect(parsed.vat, 6834);
+      expect(parsed.items.length, 1);
+      expect(parsed.items.first.name, 'MOTORİN');
+      expect(parsed.items.first.amount, 41000);
+    });
+
+    test('quantity rows with units are not items', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+1,250 KG X 80,00
+DOMATES  %1  *100,00
+3 ADET X 5,00
+KALEM  %20  *15,00
+TOPLAM  *115,00
+''');
+      expect(parsed.items.map((item) => item.name).toList(), [
+        'DOMATES',
+        'KALEM',
+      ]);
+      expect(parsed.itemsTotal, parsed.total);
+    });
+
+    test('plain KDV lines are added up when there is no TOPKDV', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+EKMEK  %1  *10,00
+DETERJAN  %20  *120,00
+KDV %1  *0,10
+KDV %20  *20,00
+TOPLAM  *130,00
+''');
+      expect(parsed.vat, 2010);
+    });
+
+    test('TOPKDV wins over plain KDV lines', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+EKMEK  %1  *10,00
+KDV %1  *0,10
+TOPKDV  *0,10
+TOPLAM  *10,00
+''');
+      expect(parsed.vat, 10);
+    });
+
     test('empty and garbage text', () {
       for (final input in ['', '  \n ', '###\n12345']) {
         final parsed = parseReceiptText(input);

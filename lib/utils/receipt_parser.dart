@@ -46,6 +46,12 @@ final _totalPattern = RegExp(r'(?:^|[^A-Z])(?:T[O0]PLA[MN]|TOP)(?=$|[^A-Z])');
 final _vatTotalPattern = RegExp(
   r'TOP\s*KDV|KDV\s*T[O0]PLA[MN]|T[O0]PLA[MN]\s*KDV',
 );
+// Matches a plain VAT line such as "KDV  *68,34" or "KDV %20  *68,34",
+// used only when there is no VAT total line. "KDV DAHİL" is not a VAT amount.
+final _vatLinePattern = RegExp(r'^\*?\s*KDV(?!\s*DAH)');
+// Matches the first header rows after the store name (date, receipt number).
+// The store name is printed above them, so the search stops here.
+final _storeEndPattern = RegExp(r'FİŞ\s*NO|FIŞ\s*NO|TARİH|TARIH');
 // Matches payment labels used only when no printed total is found.
 final _paymentPattern = RegExp(
   r'NAKİT|NAKIT|KREDİ\s*KARTI|KREDI\s*KARTI|K\.?\s*KARTI|ÖDENEN|ODENEN',
@@ -60,8 +66,11 @@ final _headerPattern = RegExp(
 );
 // Matches letters in a possible store name.
 final _letterPattern = RegExp(r'[A-ZÇĞİÖŞÜ]');
-// Matches a quantity-only row above a product row.
-final _quantityPattern = RegExp(r'^\s*\d+\s*(?:AD\s*)?X\s*\d+[,.]\d{1,2}\s*$');
+// Matches a quantity-only row above a product row, such as "2 X 12,50",
+// "2 AD X 12,50" or "10,000 LT x 41,00" (amount, optional unit, X, unit price).
+final _quantityPattern = RegExp(
+  r'^\s*\d+(?:[,.]\d+)?\s*(?:ADET|AD|KG|GR|LT|L|PK|M)?\.?\s*[X*]\s*\d+[,.]\d{1,2}\s*(?:TL|₺)?\s*$',
+);
 // Matches the separator between lira and kuruş.
 final _decimalSeparatorPattern = RegExp(r'[,.]');
 // Matches thousands separators in the lira part.
@@ -149,6 +158,9 @@ ParsedReceipt parseReceiptText(String text) {
   for (var i = 0; i < lines.length && i < 4; i++) {
     final line = lines[i];
     final upper = _matchText(line);
+    // The store name is above the date and receipt number. If the top of
+    // the receipt is cut off, there is no store name; the user types it.
+    if (_readDate(line) != null || _storeEndPattern.hasMatch(upper)) break;
     if (!_letterPattern.hasMatch(upper) || _headerPattern.hasMatch(upper)) {
       continue;
     }
@@ -162,6 +174,7 @@ ParsedReceipt parseReceiptText(String text) {
 
   DateTime? date;
   int? vat;
+  int? plainVat;
   int? plainTotal;
   int? subtotal;
   int? paymentTotal;
@@ -172,6 +185,10 @@ ParsedReceipt parseReceiptText(String text) {
     date ??= _readDate(line);
     if (_vatTotalPattern.hasMatch(upper)) {
       vat = _labelAmount(lines, i) ?? vat;
+    } else if (_vatLinePattern.hasMatch(upper)) {
+      // One line per VAT rate is possible, so the amounts are added up.
+      final amount = _lineAmount(line);
+      if (amount != null) plainVat = (plainVat ?? 0) + amount;
     } else if (_totalPattern.hasMatch(upper)) {
       final amount = _labelAmount(lines, i);
       if (amount != null) {
@@ -217,7 +234,7 @@ ParsedReceipt parseReceiptText(String text) {
     storeName: storeName,
     date: date,
     total: plainTotal ?? subtotal ?? paymentTotal,
-    vat: vat,
+    vat: vat ?? plainVat,
     items: items,
   );
 }

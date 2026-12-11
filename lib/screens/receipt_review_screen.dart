@@ -298,7 +298,8 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
 
   // Looks like a text field; tapping it opens the date picker.
   Widget _buildDateField(AppLocalizations texts) {
-    final dateText = MaterialLocalizations.of(context).formatMediumDate(_date);
+    // With the year, so it can be compared with the date on the receipt.
+    final dateText = MaterialLocalizations.of(context).formatShortDate(_date);
 
     return InkWell(
       onTap: _pickDate,

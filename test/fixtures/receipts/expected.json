@@ -6,5 +6,6 @@
   "carrefour_1.txt": {"store": "CARREFOURSA", "date": "2026-12-01", "total": 123456, "vat": 11223, "itemCount": 1},
   "file_1.txt": {"store": "FİLE MARKET", "date": "2026-10-17", "total": 15000, "vat": null, "itemCount": 2},
   "eczane_1.txt": {"store": "GÜNEŞ ECZANESİ", "date": "2026-09-03", "total": 8750, "vat": 795, "itemCount": 1},
-  "restoran_1.txt": {"store": "KÖŞE RESTORAN", "date": "2026-08-15", "total": 24000, "vat": null, "itemCount": 2}
+  "restoran_1.txt": {"store": "KÖŞE RESTORAN", "date": "2026-08-15", "total": 24000, "vat": null, "itemCount": 2},
+  "tanker_1.txt": {"store": null, "date": "2024-01-15", "total": 41000, "vat": 6834, "itemCount": 1}
 }

@@ -79,7 +79,7 @@ ColorScheme colorsOf(WidgetTester tester) {
 // A date as the date field shows it.
 String shownDate(WidgetTester tester, DateTime date) {
   final element = tester.element(find.byType(Scaffold).last);
-  return MaterialLocalizations.of(element).formatMediumDate(date);
+  return MaterialLocalizations.of(element).formatShortDate(date);
 }
 
 Future<void> tapContinue(WidgetTester tester) async {
@@ -245,7 +245,12 @@ void main() {
     // The expense form is filled in.
     expect(find.widgetWithText(TextFormField, 'Migros'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, '125,00'), findsOneWidget);
-    expect(find.text(shownDate(tester, DateTime(2025, 3, 14))), findsOne);
+    // The expense form shows the date without the year.
+    final formElement = tester.element(find.byType(Scaffold).last);
+    final formDate = MaterialLocalizations.of(
+      formElement,
+    ).formatMediumDate(DateTime(2025, 3, 14));
+    expect(find.text(formDate), findsOne);
     expect(find.text('Total: 125,00 ₺ of 125,00 ₺'), findsOneWidget);
   });
 
