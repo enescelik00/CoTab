@@ -463,8 +463,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The items do not add up to the receipt total. Fix the items or the total.';
 
   @override
-  String get receiptNothingRead =>
-      'Nothing could be read from this receipt. Please enter the details yourself.';
+  String get receiptTotalNotRead =>
+      'The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.';
 
   @override
   String get receiptNoItems =>

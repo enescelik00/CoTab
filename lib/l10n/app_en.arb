@@ -572,9 +572,9 @@
   "@receiptTotalsMismatch": {
     "description": "Shown when the items do not add up to the receipt total."
   },
-  "receiptNothingRead": "Nothing could be read from this receipt. Please enter the details yourself.",
-  "@receiptNothingRead": {
-    "description": "Shown on the receipt check screen when no store, date, total or item was found."
+  "receiptTotalNotRead": "The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.",
+  "@receiptTotalNotRead": {
+    "description": "Shown on the receipt check screen when no total was found."
   },
   "receiptNoItems": "No items were found. You can add them, or continue and split the total equally.",
   "@receiptNoItems": {

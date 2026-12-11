@@ -242,6 +242,147 @@ TOPLAM  *10,00
       expect(parsed.vat, 10);
     });
 
+    test('labels misread by OCR are still found', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+FİŞ NO 0011
+EKMEK  *10,00
+TOPKDU  *0,10
+TOFLAM  *10,00
+KREDT  *10,00
+''');
+      expect(parsed.total, 1000);
+      expect(parsed.vat, 10);
+      expect(parsed.items.map((item) => item.name).toList(), ['EKMEK']);
+    });
+
+    test('a name and its price on two rows are put together', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+FİŞ NO 0011
+YEMEK Z10
+*900, 00
+*29,50
+HAVLU PAKET
+TOPKDV  *84,50
+TOPLAM  *929,50
+''');
+      expect(parsed.items.map((item) => item.name).toList(), [
+        'YEMEK',
+        'HAVLU PAKET',
+      ]);
+      expect(parsed.items.map((item) => item.amount).toList(), [90000, 2950]);
+    });
+
+    test('a price without a readable name keeps an empty name', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+FİŞ NO 0011
+*119,50
+*1,00
+POŞET
+TOPLAM  *120,50
+''');
+      expect(parsed.items.map((item) => item.name).toList(), ['', 'POŞET']);
+      expect(parsed.itemsTotal, parsed.total);
+    });
+
+    test('a star read as a digit is fixed with the total', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+FİŞ NO 0011
+ÜLKER ÇİKOLATA  458,00
+HAVLU  *29,50
+TOPLAM  *87,50
+''');
+      expect(parsed.items.map((item) => item.amount).toList(), [5800, 2950]);
+    });
+
+    test('a quantity row gives its amount to the name below it', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+FİŞ NO 0011
+4X 14, 50
+ÜLKER ÇİKOLATA
+TOPLAM  *58,00
+''');
+      expect(parsed.items.single.name, 'ÜLKER ÇİKOLATA');
+      expect(parsed.items.single.amount, 5800);
+    });
+
+    test('misread VAT rates are removed from names', () {
+      final parsed = parseReceiptText(r'''
+RESTORAN
+FİŞ NO 0011
+CAY  K10  225,00
+PATATES TAVA  10  *290,00
+YİYECEK  %10 455,00
+9Adt X *25,00
+TOPLAM  *970,00
+''');
+      expect(parsed.items.map((item) => item.name).toList(), [
+        'CAY',
+        'PATATES TAVA',
+        'YİYECEK',
+      ]);
+      expect(parsed.items.map((item) => item.amount).toList(), [
+        22500,
+        29000,
+        45500,
+      ]);
+    });
+
+    test('a single item with a misread kuruş part gets the total', () {
+      final parsed = parseReceiptText(r'''
+RESTORAN
+FİŞ NO 0011
+Yiyecek  *10  *730,8
+TOPLAM  *730,00
+''');
+      expect(parsed.items.single.name, 'Yiyecek');
+      expect(parsed.items.single.amount, 73000);
+    });
+
+    test('a discount is shared out over the items', () {
+      final parsed = parseReceiptText(r'''
+ÇİĞ KÖFTE
+Tarih/Saat  15.11.2026 16:50
+Kofte  %10  614,00
+Yeşillik  %10  60,00
+ARA TOPLAM  674,00 TL
+Satış İndirimi  174,99
+TOPLAM İNDİRİM  174,99
+TOPLAM KDV  45,37 TL
+TOPLAM  499,01 TL 1
+''');
+      expect(parsed.total, 49901);
+      expect(parsed.vat, 4537);
+      expect(parsed.items.map((item) => item.amount).toList(), [45459, 4442]);
+    });
+
+    test('dates with OCR mistakes and the time on the next row', () {
+      final cases = {
+        'TARIH :30/11/20 26\nSAAT : 13:46:00': DateTime(2026, 11, 30, 13, 46),
+        'Tarih/Saat 15.112026 16:50': DateTime(2026, 11, 15, 16, 50),
+        '10.12.2)25 17:32': DateTime(2025, 12, 10, 17, 32),
+      };
+      for (final entry in cases.entries) {
+        expect(parseReceiptText(entry.key).date, entry.value);
+      }
+    });
+
+    test('the tax office, label rows and bank names are not the store', () {
+      expect(
+        parseReceiptText('VLNIB0 5NA V D.\nTARIH 13/11/2026').storeName,
+        null,
+      );
+      expect(parseReceiptText('S422\nGaranti BBVA').storeName, null);
+      expect(
+        parseReceiptText('Mğz Adı: Halitpaşa\nA101 YENİ MAĞAZACILIK').storeName,
+        'A101 YENİ MAĞAZACILIK',
+      );
+    });
+
     test('empty and garbage text', () {
       for (final input in ['', '  \n ', '###\n12345']) {
         final parsed = parseReceiptText(input);

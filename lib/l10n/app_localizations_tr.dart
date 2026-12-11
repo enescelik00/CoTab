@@ -467,8 +467,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ürünlerin toplamı fiş toplamıyla eşleşmiyor. Ürünleri veya toplamı düzelt.';
 
   @override
-  String get receiptNothingRead =>
-      'Bu fişten bilgi okunamadı. Lütfen bilgileri kendin gir.';
+  String get receiptTotalNotRead =>
+      'Fişin toplamı okunamadı. Daha iyi sonuç için fişi düz bir yere koyup yakından ve gölgesiz yeniden çekebilir ya da bilgileri kendin girebilirsin.';
 
   @override
   String get receiptNoItems =>

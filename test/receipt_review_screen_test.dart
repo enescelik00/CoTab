@@ -139,7 +139,7 @@ void main() {
     expect(find.text('Items: 125,00 ₺ · Receipt total: 125,00 ₺'), findsOne);
     expect(find.text('The items match the receipt total.'), findsOneWidget);
     expect(checkLineColor(tester), colorsOf(tester).primary);
-    expect(find.textContaining('Nothing could be read'), findsNothing);
+    expect(find.textContaining('total could not be read'), findsNothing);
   });
 
   testWidgets('A missing date starts as today', (tester) async {
@@ -217,7 +217,7 @@ void main() {
   testWidgets('An empty receipt asks to enter the details', (tester) async {
     await openReview(tester, const ParsedReceipt());
 
-    expect(find.textContaining('Nothing could be read'), findsOneWidget);
+    expect(find.textContaining('total could not be read'), findsOneWidget);
     expect(find.textContaining('No items were found'), findsOneWidget);
     expect(find.textContaining('VAT'), findsNothing);
     expect(find.textContaining('Receipt total:'), findsNothing);

@@ -139,7 +139,7 @@
   "receiptItemsTotal": "Ürünler: {itemsTotal} · Fiş toplamı: {total}",
   "receiptTotalsMatch": "Ürünlerin toplamı fiş toplamıyla eşleşiyor.",
   "receiptTotalsMismatch": "Ürünlerin toplamı fiş toplamıyla eşleşmiyor. Ürünleri veya toplamı düzelt.",
-  "receiptNothingRead": "Bu fişten bilgi okunamadı. Lütfen bilgileri kendin gir.",
+  "receiptTotalNotRead": "Fişin toplamı okunamadı. Daha iyi sonuç için fişi düz bir yere koyup yakından ve gölgesiz yeniden çekebilir ya da bilgileri kendin girebilirsin.",
   "receiptNoItems": "Ürün bulunamadı. Ürün ekleyebilir ya da devam edip toplamı eşit bölüşebilirsin.",
   "receiptContinueButton": "Bölüştürmeye geç",
   "viewReceiptButton": "Fişi gör",

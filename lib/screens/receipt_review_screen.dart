@@ -84,16 +84,6 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
     super.dispose();
   }
 
-  // True when nothing at all was found in the receipt text.
-  bool get _nothingRead {
-    final receipt = widget.receipt;
-    return receipt.storeName == null &&
-        receipt.date == null &&
-        receipt.total == null &&
-        receipt.vat == null &&
-        receipt.items.isEmpty;
-  }
-
   // The expense form needs the group, its members and the signed-in user.
   bool get _canContinue {
     return widget.group != null &&
@@ -224,8 +214,9 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              if (_nothingRead) ...[
-                Text(texts.receiptNothingRead, style: helperStyle),
+              // A far, blurry or crumpled photo: the user may take it again.
+              if (widget.receipt.total == null) ...[
+                Text(texts.receiptTotalNotRead, style: helperStyle),
                 const SizedBox(height: 16),
               ],
               TextFormField(

@@ -13,6 +13,15 @@ Entry format:
 
 ---
 
+## 2026-12-11 — Receipt reading fixes from 15 real photos (Enes Yahya Bodur)
+
+- 15 real receipt photos (8 receipts, some photographed several times: turned by 90 degrees, tilted, crumpled, far away, blurry) were read with ML Kit on an emulator. On these photos the total was right on 6 of 15 before and on 14 of 15 now; the items add up to the total on 13 of 15 instead of 1.
+- `orderReceiptLines` now takes `OcrLine`s with the four corners of each line and groups rows along the receipt's own direction, so tilted and sideways photos keep each price on the row of its name.
+- `parseReceiptText`: OCR-damaged labels are found (TOFLAM, TOPL AM, TOPKDU, KREDT); items are read between the last header row and the first summary row; a name and its price read as two rows are joined; "Adt" and e-invoice "1 Adet x" rows are quantity rows; misread VAT rates (K10, Z10, *10) are removed from names; "900, 00" and "*S4,55" are read; a star read as a digit (`458,00` for `*58,00`) and a single item with a misread kuruş part are fixed with the total; an e-invoice discount is shared out over the items; dates like `20 26`, `15.112026`, `2)25` are read and the time is taken from the row below; the tax office, label rows and bank names are not used as the store.
+- The review screen asks to take the photo again (flat, closer, without shadows) when the total could not be read.
+- New `tool/receipt_ocr_dump.dart` (development only) saves the OCR lines of photos with their positions; the 15 photos are in `test/fixtures/receipts/ocr/` with card numbers and approval codes replaced by zeros, and `receipt_photo_test.dart` checks them.
+- Tests for every new rule; `docs/Fis_Okuma_Dogruluk.md` lists each error, its cause and its fix.
+
 ## 2026-12-11 — Receipt parsing, review screen and receipt to expense (Enes Yahya Bodur)
 
 - `lib/utils/receipt_parser.dart`: `parseReceiptText` reads the store name, date (and time), TOPLAM, TOPKDV and the product lines from the raw OCR text of Turkish market receipts; `parseReceiptAmount` reads amounts like `*1.234,56` into kuruş. It never throws; missing fields stay empty. Discount lines are skipped.

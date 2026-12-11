@@ -932,11 +932,11 @@ abstract class AppLocalizations {
   /// **'The items do not add up to the receipt total. Fix the items or the total.'**
   String get receiptTotalsMismatch;
 
-  /// Shown on the receipt check screen when no store, date, total or item was found.
+  /// Shown on the receipt check screen when no total was found.
   ///
   /// In en, this message translates to:
-  /// **'Nothing could be read from this receipt. Please enter the details yourself.'**
-  String get receiptNothingRead;
+  /// **'The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.'**
+  String get receiptTotalNotRead;
 
   /// Shown on the receipt check screen when the item list is empty.
   ///
