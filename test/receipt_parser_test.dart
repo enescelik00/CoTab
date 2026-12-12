@@ -444,12 +444,79 @@ TOPLAM  1.059,01
       expect(parsed.items.map((item) => item.name).toList(), [
         '%50 Kampanyalı Çiğ Köfte',
         'Yeşillik (Büyük)',
-        'HAVLU PAKET',
+        // One letter from HAVLU and from HAVUÇ: not changed, but checked.
+        'HAVLC PAKET',
         'S 503s YOĞURT',
         'ALIŞVERİŞ POŞET',
         'IZGARA KÖFTE',
         '650 GR PEYNİR',
         'ÇAY 1KG',
+      ]);
+      expect(parsed.items.map((item) => item.checkName).toList(), [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+      ]);
+    });
+
+    test('item names that are only OCR noise are left empty', () {
+      final parsed = parseReceiptText(r'''
+MARKET
+FİŞ NO 0011
+ÜLKER CtK 3OF 36  58,00
+CtK 3OF  29,50
+HCI  119,50
+TUZ  10,00
+PIL AA 4X10  45,00
+SAAT PİLİ CR2032  35,00
+Su 0,5 lt  5,00
+TOPLAM  302,00
+''');
+      expect(parsed.items.map((item) => item.name).toList(), [
+        'ÜLKER CtK 3OF 36',
+        '',
+        'HCI',
+        'TUZ',
+        'PIL AA 4X10',
+        'SAAT PİLİ CR2032',
+        'Su 0,5 lt',
+      ]);
+      // Names that are kept but may be misread get a note; right names
+      // and short names that are not in the word list are kept as read.
+      expect(parsed.items.map((item) => item.checkName).toList(), [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+      ]);
+    });
+
+    test('the number of pieces is kept with the item', () {
+      final parsed = parseReceiptText(r'''
+CANKURTARAN SOSYAL TESİSLERİ
+FİŞ NO 0029
+9Adt X *25,00
+ÇAY  *225,00
+2 AD X 145,00
+PATATES TAVA  290,00
+0,750 KG X 100,00
+PEYNİR  75,00
+MENEMEN  150,00
+TOPLAM  *740,00
+''');
+      expect(parsed.items.map((item) => item.quantity).toList(), [
+        9,
+        2,
+        null,
+        null,
       ]);
     });
 

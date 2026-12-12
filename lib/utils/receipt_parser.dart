@@ -5,7 +5,17 @@ import 'receipt_text.dart';
 class ParsedReceiptItem {
   final String name;
   final int amount;
-  const ParsedReceiptItem({required this.name, required this.amount});
+  // How many were bought ("9 Adt X 25,00" is 9), only when more than one.
+  // The amount is then [quantity] times the unit price.
+  final int? quantity;
+  // True when the name may be misread ("HAULC PAKET"); the user checks it.
+  final bool checkName;
+  const ParsedReceiptItem({
+    required this.name,
+    required this.amount,
+    this.quantity,
+    this.checkName = false,
+  });
 }
 
 // Fields may be missing because the user checks OCR results on the review screen.
@@ -335,7 +345,7 @@ bool _isReceiptHeader(String line) {
 // The amount of a quantity row ("4 X 14,50" is 58,00), or null when the
 // row is not a quantity row. When OCR lost the count, the price that tilted
 // onto this row is used instead.
-({int? amount})? _quantityRow(String line) {
+({int? amount, int? count})? _quantityRow(String line) {
   final upper = line.toUpperCase();
   final match =
       _quantityPattern.firstMatch(upper) ??
@@ -343,20 +353,25 @@ bool _isReceiptHeader(String line) {
   if (match == null) return null;
   final unitPrice = parseReceiptAmount(match.group(2)!.replaceAll(' ', ''));
   final count = match.group(1);
-  if (unitPrice == null) return (amount: null);
+  if (unitPrice == null) return (amount: null, count: null);
   if (count == null) {
     final rest = line.substring(match.end);
     final amount = _lineAmount(rest);
-    if (amount != null) return (amount: amount);
+    if (amount != null) return (amount: amount, count: null);
     // "X 14,50 CI 58 00": the comma of 58,00 was read as a space. It is
     // only used when it is a whole number of unit prices.
     final noComma = _priceWithoutCommaPattern.firstMatch(rest);
-    if (noComma == null) return (amount: null);
+    if (noComma == null) return (amount: null, count: null);
     final total =
         int.parse(noComma.group(1)!) * 100 + int.parse(noComma.group(2)!);
-    return (amount: total > 0 && total % unitPrice == 0 ? total : null);
+    return (
+      amount: total > 0 && total % unitPrice == 0 ? total : null,
+      count: null,
+    );
   }
-  return (amount: _multiply(count, unitPrice));
+  // Only a whole count is a number of pieces; "0,750" is a weight.
+  final pieces = int.tryParse(count);
+  return (amount: _multiply(count, unitPrice), count: pieces);
 }
 
 // Count times unit price with whole numbers: "10,000" x 4100 is 41000.
@@ -607,7 +622,24 @@ ParsedReceipt parseReceiptText(String text) {
     total: total,
     vat: vat,
     discount: itemsDiscount,
-    items: items,
+    items: [for (final item in items) _finishItem(item)],
+  );
+}
+
+// Checks the name and the quantity of a read item. A name that is only OCR
+// noise is left empty ("Name could not be read"); a name that may be
+// misread gets a note. The quantity is kept only when the amount is a
+// whole number of unit prices, so a fixed amount does not show a wrong one.
+ParsedReceiptItem _finishItem(ParsedReceiptItem item) {
+  final read = itemNameRead(item.name);
+  final quantity = item.quantity;
+  final keepQuantity =
+      quantity != null && quantity > 1 && item.amount % quantity == 0;
+  return ParsedReceiptItem(
+    name: read == ItemNameRead.unreadable ? '' : item.name,
+    amount: item.amount,
+    quantity: keepQuantity ? quantity : null,
+    checkName: read == ItemNameRead.check,
   );
 }
 
@@ -649,6 +681,8 @@ List<ParsedReceiptItem> _readItems(
   String? waitingName;
   int? waitingAmount;
   var waitingFromQuantity = false;
+  // The count of the quantity row the waiting amount came from.
+  int? waitingCount;
   // True when the last item had its name and price on one row.
   var lastHadPrice = false;
 
@@ -662,6 +696,7 @@ List<ParsedReceiptItem> _readItems(
       waitingName = null;
       waitingAmount = quantity.amount;
       waitingFromQuantity = true;
+      waitingCount = quantity.count;
       continue;
     }
     if (kinds[i] != _LineKind.other || _nonItemPattern.hasMatch(upper)) {
@@ -676,7 +711,13 @@ List<ParsedReceiptItem> _readItems(
     if (price == null) {
       if (!_hasName(name)) continue;
       if (waitingAmount != null) {
-        items.add(ParsedReceiptItem(name: name, amount: waitingAmount));
+        items.add(
+          ParsedReceiptItem(
+            name: name,
+            amount: waitingAmount,
+            quantity: waitingFromQuantity ? waitingCount : null,
+          ),
+        );
         waitingAmount = null;
         lastHadPrice = false;
       } else if (lastHadPrice &&
@@ -701,7 +742,19 @@ List<ParsedReceiptItem> _readItems(
     final amount = _priceAmount(price);
     if (amount == null || amount <= 0) continue;
     if (_hasName(name)) {
-      items.add(ParsedReceiptItem(name: name, amount: amount));
+      // "4 X 14,50" above "ÜLKER ... *58,00": the price is the quantity
+      // row's amount, so the item has that count.
+      final fromQuantity =
+          waitingFromQuantity &&
+          waitingAmount != null &&
+          waitingAmount == amount;
+      items.add(
+        ParsedReceiptItem(
+          name: name,
+          amount: amount,
+          quantity: fromQuantity ? waitingCount : null,
+        ),
+      );
       waitingName = null;
       waitingAmount = null;
       lastHadPrice = true;

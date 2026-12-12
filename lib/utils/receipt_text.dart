@@ -374,3 +374,92 @@ bool isOwnerName(String line) {
   }
   return false;
 }
+
+// How well a product name was read.
+enum ItemNameRead { good, check, unreadable }
+
+// Matches a word that is an amount with its unit ("1500G", "1,5LT", "4X10")
+// or a code ("A101", "CR2032", "R61"). Other mixes of letters and digits,
+// such as "3OF" or "503s", are OCR noise.
+final _amountWordPattern = RegExp(
+  r'^(?:\d+(?:[.,]\d+)?(?:GR|G|KG|MG|ML|LT|L|CL|AD|ADET|LI|LU|Lİ|LÜ|X\d+)?|[A-ZÇĞİÖŞÜ]{1,3}\d+)$',
+  caseSensitive: false,
+);
+
+// True when [word] is as close to a known word as a fixed word would be,
+// but was not fixed because two known words are equally close ("HAVLC" is
+// one letter from HAVLU and from HAVUÇ). A known word with a Turkish
+// ending ("PAKETİ") is right.
+bool _isUnfixedKnownWord(String word) {
+  final key = receiptLabelKey(word);
+  if (key.length < 5) return false;
+  final mistakes = key.length < 7 ? 1 : 2;
+  for (final known in receiptCommonWords) {
+    final knownKey = receiptLabelKey(known);
+    if (key.startsWith(knownKey)) return false;
+  }
+  for (final known in receiptCommonWords) {
+    if (editDistance(key, receiptLabelKey(known)) <= mistakes) return true;
+  }
+  return false;
+}
+
+// True when a word of a product name is written like a word: capitals
+// ("PAKET"), small letters ("gr") or a first capital ("Köfte"). "CtK" and
+// "pAKET" are OCR noise.
+bool _isItemWordWritten(String word) {
+  var capitals = 0;
+  var small = 0;
+  var lateCapital = false;
+  for (final char in word.split('')) {
+    if (char != _lower(char)) {
+      if (capitals + small > 0) lateCapital = true;
+      capitals++;
+    } else if (char != _upper(char)) {
+      small++;
+    }
+  }
+  if (small == 0 || capitals == 0) return true;
+  return !lateCapital;
+}
+
+// Says how well the product [name] was read (after cleanReceiptItemName):
+// - unreadable: every word is OCR noise ("CtK 3OF", "HCI"); the name is
+//   left empty so the user types it.
+// - check: some words are noise or a known word that was not fixed
+//   ("ÜLKER CtK 3OF 36", "HAVLC PAKET"); the name is kept with a note.
+// - good: the name looks right.
+// A short name that is not known ("TUZ" if it is not in the word list) is
+// only "check", so a right name is never removed.
+ItemNameRead itemNameRead(String name) {
+  var words = 0;
+  var noise = 0;
+  var unsure = 0;
+  String? onlyWord;
+  for (final part in name.split(' ')) {
+    if (part.isEmpty) continue;
+    final word = _wordPartsPattern.firstMatch(part)!.group(2)!;
+    final letters = _anyLetterPattern.allMatches(word).length;
+    if (letters == 0) continue;
+    words++;
+    onlyWord = word;
+    final hasDigit = RegExp(r'\d').hasMatch(word);
+    if (!_isItemWordWritten(word) ||
+        (hasDigit && !_amountWordPattern.hasMatch(word))) {
+      noise++;
+    } else if (!hasDigit && !_isKnownWord(word) && _isUnfixedKnownWord(word)) {
+      unsure++;
+    }
+  }
+  if (words == 0) return ItemNameRead.good;
+  if (noise == words) return ItemNameRead.unreadable;
+  // A name of one short word that is not known: "HCI".
+  if (words == 1 &&
+      receiptLabelKey(onlyWord!).length <= 3 &&
+      !_isKnownWord(onlyWord) &&
+      !RegExp(r'\d').hasMatch(onlyWord)) {
+    return ItemNameRead.check;
+  }
+  if (noise > 0 || unsure > 0) return ItemNameRead.check;
+  return ItemNameRead.good;
+}

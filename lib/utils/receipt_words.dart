@@ -42,6 +42,7 @@ const receiptCommonWords = [
   'POŞETİ',
   'PAKET',
   'HAVLU',
+  'HAVUÇ',
   'PEÇETE',
   'PİLİ',
   'EKMEK',
