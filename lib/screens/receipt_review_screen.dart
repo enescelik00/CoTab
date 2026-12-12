@@ -1,12 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/expense_item.dart';
 import '../models/group.dart';
+import '../services/receipt_ocr_service.dart';
 import '../utils/money.dart';
 import '../utils/receipt_parser.dart';
+import '../utils/receipt_report.dart';
 import '../widgets/item_split_card.dart';
 import 'add_expense_screen.dart';
 
@@ -24,6 +27,14 @@ class ReceiptReviewScreen extends StatefulWidget {
   final Group? group;
   final List<Map<String, Object?>> members;
   final String? currentUserId;
+  // True when the photo screen is below this one. When the total was not
+  // read, a "Take again" button closes this screen with false, and the
+  // photo screen goes back to the camera.
+  final bool canRetake;
+  // The OCR lines of the photo, for the test report.
+  final List<OcrLine>? ocrLines;
+  // Shows "Copy test report": only in an APK built for testing.
+  final bool showTestReport;
 
   const ReceiptReviewScreen({
     super.key,
@@ -32,6 +43,9 @@ class ReceiptReviewScreen extends StatefulWidget {
     this.group,
     this.members = const [],
     this.currentUserId,
+    this.canRetake = false,
+    this.ocrLines,
+    this.showTestReport = receiptTestMode,
   });
 
   @override
@@ -52,6 +66,14 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
   final List<ItemDraft> _items = [];
   // Items whose price was read but whose name was not.
   final Set<ItemDraft> _unreadNames = {};
+  // Names that may be misread, with the name as it was read. The note goes
+  // away when the user changes the name.
+  final Map<ItemDraft, String> _namesToCheck = {};
+  // How many of an item were bought, when more than one.
+  final Map<ItemDraft, int> _quantities = {};
+  // True when the read date is more than 30 days ago: often a misread year
+  // ("2025" for 2026).
+  bool _dateLooksOld = false;
 
   @override
   void initState() {
@@ -75,6 +97,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
         !readDate.isBefore(DateTime(2020))) {
       _date = readDate;
       _dateNotRead = false;
+      _dateLooksOld = _date.difference(DateTime.now()).inDays < -30;
     }
 
     for (final item in receipt.items) {
@@ -84,6 +107,10 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
       );
       _items.add(draft);
       if (item.name.isEmpty) _unreadNames.add(draft);
+      if (item.checkName && item.name.isNotEmpty) {
+        _namesToCheck[draft] = item.name;
+      }
+      if (item.quantity != null) _quantities[draft] = item.quantity!;
     }
   }
 
@@ -133,7 +160,16 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
     for (final item in _unreadNames) {
       if (item.nameController.text.trim().isEmpty) return true;
     }
-    return _dateNotRead;
+    for (final item in _namesToCheck.keys) {
+      if (_mustCheckName(item)) return true;
+    }
+    return _dateNotRead || _dateLooksOld;
+  }
+
+  // True while a name that may be misread is still as it was read.
+  bool _mustCheckName(ItemDraft item) {
+    final readName = _namesToCheck[item];
+    return readName != null && item.nameController.text.trim() == readName;
   }
 
   Future<void> _pickDate() async {
@@ -149,6 +185,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
     setState(() {
       _date = picked;
       _dateNotRead = false;
+      _dateLooksOld = false;
     });
   }
 
@@ -162,12 +199,88 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
     setState(() {
       _items.remove(item);
       _unreadNames.remove(item);
+      _namesToCheck.remove(item);
+      _quantities.remove(item);
     });
     // The text fields are taken off the screen in the next build; free the
     // controllers only after that (same as in the expense form).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       item.dispose();
     });
+  }
+
+  // Fields whose right answer is not known: empty fields, fields with a
+  // red note, and the VAT, which cannot be changed on this screen.
+  List<String> _unknownFields() {
+    final unknown = <String>['vat'];
+    if (_storeController.text.trim().isEmpty) unknown.add('store');
+    if (_dateNotRead || _dateLooksOld) unknown.add('date');
+    final total = parseMoney(_totalController.text);
+    if (total == null) unknown.add('total');
+    var itemsKnown = total != null && _itemsTotal() - _discount() == total;
+    for (final item in _items) {
+      if (item.nameController.text.trim().isEmpty ||
+          _mustCheckName(item) ||
+          parseMoney(item.amountController.text) == null) {
+        itemsKnown = false;
+      }
+    }
+    if (!itemsKnown) unknown.add('items');
+    return unknown;
+  }
+
+  // Asks if every field was compared with the receipt, then copies the
+  // test report (see receipt_report.dart).
+  Future<void> _copyTestReport() async {
+    final texts = AppLocalizations.of(context)!;
+    final unknown = _unknownFields();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(texts.receiptCopyTestReport),
+        content: Text(
+          unknown.length > 1
+              ? '${texts.receiptTestReportQuestion}\n\n'
+                    '${texts.receiptTestReportUnknown}'
+              : texts.receiptTestReportQuestion,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(texts.cancelButton),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(texts.receiptTestReportConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final report = buildReceiptReport(
+      lines: widget.ocrLines!,
+      read: widget.receipt,
+      store: _storeController.text.trim(),
+      date: _dateNotRead ? null : _date,
+      total: parseMoney(_totalController.text),
+      discount: widget.receipt.discount == null || _items.isEmpty
+          ? null
+          : parseMoney(_discountController.text),
+      items: [
+        for (final item in _items)
+          ParsedReceiptItem(
+            name: item.nameController.text.trim(),
+            amount: parseMoney(item.amountController.text) ?? 0,
+          ),
+      ],
+      unknown: unknown,
+    );
+    await Clipboard.setData(ClipboardData(text: report));
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(texts.receiptTestReportCopied)));
   }
 
   // Checks the fields and opens the expense form. With items it starts in
@@ -177,6 +290,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
       return;
     }
 
+    final texts = AppLocalizations.of(context)!;
     final group = widget.group!;
     final now = DateTime.now().millisecondsSinceEpoch;
     // The items keep their printed prices here. In the item split every
@@ -194,7 +308,7 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
           id: 'receipt-item-$i',
           groupId: group.id,
           expenseId: '',
-          name: _items[i].nameController.text.trim(),
+          name: _itemName(texts, _items[i]),
           amount: amounts[i],
           updatedAt: now,
         ),
@@ -267,6 +381,15 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
                   widget.receipt.total == null
                       ? texts.receiptTotalNotRead
                       : texts.receiptCheckWarning,
+                  // A photo whose total could not be read is often far,
+                  // blurry or crumpled: taking it again helps most.
+                  retake: widget.receipt.total == null && widget.canRetake
+                      ? OutlinedButton.icon(
+                          onPressed: () => Navigator.pop(context, false),
+                          icon: const Icon(Icons.camera_alt_outlined),
+                          label: Text(texts.receiptRetake),
+                        )
+                      : null,
                 ),
                 const SizedBox(height: 16),
               ],
@@ -367,6 +490,14 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
                   child: Text(texts.receiptContinueButton),
                 ),
               ],
+              if (widget.showTestReport && widget.ocrLines != null) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: _copyTestReport,
+                  icon: const Icon(Icons.content_copy),
+                  label: Text(texts.receiptCopyTestReport),
+                ),
+              ],
             ],
           ),
         ),
@@ -385,7 +516,9 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: texts.expenseDateLabel,
-          helperText: _dateNotRead ? texts.receiptDateNotRead : null,
+          helperText: _dateNotRead
+              ? texts.receiptDateNotRead
+              : (_dateLooksOld ? texts.receiptDateOld : null),
           helperStyle: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: colors.error),
@@ -395,6 +528,38 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
         child: Text(dateText),
       ),
     );
+  }
+
+  // The red note under an item name, or null.
+  String? _nameNote(AppLocalizations texts, ItemDraft item) {
+    if (_unreadNames.contains(item) &&
+        item.nameController.text.trim().isEmpty) {
+      return texts.receiptItemNameNotRead;
+    }
+    if (_mustCheckName(item)) return texts.receiptItemNameCheck;
+    return null;
+  }
+
+  // "9 × 25,00 ₺" under the amount of an item bought more than once, or
+  // null when the amount is not a whole number of unit prices any more.
+  String? _quantityNote(AppLocalizations texts, ItemDraft item) {
+    final quantity = _quantities[item];
+    final amount = parseMoney(item.amountController.text);
+    if (quantity == null || amount == null || amount % quantity != 0) {
+      return null;
+    }
+    return texts.receiptItemQuantity(quantity, formatMoney(amount ~/ quantity));
+  }
+
+  // The item name for the item split, with the quantity: "ÇAY (9 adet)".
+  String _itemName(AppLocalizations texts, ItemDraft item) {
+    final name = item.nameController.text.trim();
+    final quantity = _quantities[item];
+    final amount = parseMoney(item.amountController.text);
+    if (quantity == null || amount == null || amount % quantity != 0) {
+      return name;
+    }
+    return texts.receiptItemNameWithQuantity(name, quantity);
   }
 
   // One item: name and amount fields and a remove button.
@@ -413,11 +578,8 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
               controller: item.nameController,
               decoration: InputDecoration(
                 labelText: texts.itemNameLabel,
-                helperText:
-                    _unreadNames.contains(item) &&
-                        item.nameController.text.trim().isEmpty
-                    ? texts.receiptItemNameNotRead
-                    : null,
+                helperText: _nameNote(texts, item),
+                helperMaxLines: 2,
                 helperStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.error,
                 ),
@@ -437,7 +599,10 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
             flex: 2,
             child: TextFormField(
               controller: item.amountController,
-              decoration: InputDecoration(labelText: texts.amountLabel),
+              decoration: InputDecoration(
+                labelText: texts.amountLabel,
+                helperText: _quantityNote(texts, item),
+              ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -462,25 +627,34 @@ class _ReceiptReviewScreenState extends State<ReceiptReviewScreen> {
   }
 
   // A box at the top that says some fields must be checked.
-  Widget _buildWarning(String text) {
+  Widget _buildWarning(String text, {Widget? retake}) {
     final colors = Theme.of(context).colorScheme;
     return Card(
       color: colors.errorContainer,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.warning_amber_rounded, color: colors.onErrorContainer),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
                   color: colors.onErrorContainer,
                 ),
-              ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.onErrorContainer,
+                    ),
+                  ),
+                ),
+              ],
             ),
+            if (retake != null) ...[const SizedBox(height: 8), retake],
           ],
         ),
       ),

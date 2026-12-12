@@ -15,7 +15,10 @@ import 'receipt_review_screen.dart';
 // Returns true when an expense was saved.
 class ReceiptPreviewScreen extends StatefulWidget {
   final XFile photo;
+  // For tests: reads the text without the line positions.
   final Future<String> Function(String)? readText;
+  // For tests: reads the lines with their positions.
+  final Future<List<OcrLine>> Function(String)? readLines;
   final bool fromGallery;
   // The group data for the expense form (see ReceiptCameraScreen).
   final Group? group;
@@ -26,6 +29,7 @@ class ReceiptPreviewScreen extends StatefulWidget {
     super.key,
     required this.photo,
     this.readText,
+    this.readLines,
     this.fromGallery = false,
     this.group,
     this.members = const [],
@@ -39,6 +43,8 @@ class ReceiptPreviewScreen extends StatefulWidget {
 class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
   bool _isReading = false;
   String? _recognizedText;
+  // The OCR lines with their positions, for the test report.
+  List<OcrLine>? _lines;
   String? _error;
 
   Future<void> _readText() async {
@@ -49,10 +55,20 @@ class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
       _recognizedText = null;
     });
     try {
-      final result = await (widget.readText ?? readReceiptText)(
-        widget.photo.path,
-      );
-      if (mounted) setState(() => _recognizedText = result.trim());
+      String result;
+      List<OcrLine>? lines;
+      if (widget.readText != null) {
+        result = await widget.readText!(widget.photo.path);
+      } else {
+        lines = await (widget.readLines ?? readReceiptLines)(widget.photo.path);
+        result = orderReceiptLines(lines);
+      }
+      if (mounted) {
+        setState(() {
+          _recognizedText = result.trim();
+          _lines = lines;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _error = texts.receiptOcrError);
     } finally {
@@ -76,12 +92,18 @@ class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
           group: widget.group,
           members: widget.members,
           currentUserId: widget.currentUserId,
+          canRetake: true,
+          ocrLines: _lines,
         ),
       ),
     );
-    // The expense was saved: go back towards the group screen.
-    if (saved == true && mounted) {
+    if (!mounted) return;
+    if (saved == true) {
+      // The expense was saved: go back towards the group screen.
       Navigator.pop(context, true);
+    } else if (saved == false) {
+      // "Take again" on the check screen: back to the camera screen.
+      Navigator.pop(context);
     }
   }
 

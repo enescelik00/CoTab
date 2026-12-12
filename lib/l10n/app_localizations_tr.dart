@@ -297,6 +297,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fişin fotoğrafını çek veya galeriden seçip metnini okumayı dene.';
 
   @override
+  String get receiptPhotoTips =>
+      'İyi bir fotoğraf için:\n• Fişi tek başına düz bir yere koy.\n• Tam üstten ve yakından çek; fiş fotoğrafı doldursun.\n• Gölge ve parlama olmasın.';
+
+  @override
   String get receiptTakePhoto => 'Fotoğraf çek';
 
   @override
@@ -500,6 +504,39 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get receiptDiscountNote =>
       'Bölüştürmede indirim, ürünlere fiyatlarına göre dağıtılır.';
+
+  @override
+  String get receiptCopyTestReport => 'Test raporunu kopyala';
+
+  @override
+  String get receiptTestReportQuestion =>
+      'Bütün alanları fişle karşılaştırdın mı? Rapor, bu ekrandaki değerleri doğru cevap olarak kaydeder.';
+
+  @override
+  String get receiptTestReportUnknown =>
+      'Boş ve kırmızı notlu alanlar doğru cevap değil, bilinmiyor olarak kaydedilir.';
+
+  @override
+  String get receiptTestReportConfirm => 'Kontrol ettim, kopyala';
+
+  @override
+  String get receiptTestReportCopied => 'Test raporu kopyalandı.';
+
+  @override
+  String get receiptItemNameCheck => 'Yanlış okunmuş olabilir, kontrol et';
+
+  @override
+  String get receiptDateOld => 'Bu tarih 30 günden eski. Yılı kontrol et.';
+
+  @override
+  String receiptItemQuantity(int count, String unitPrice) {
+    return '$count × $unitPrice';
+  }
+
+  @override
+  String receiptItemNameWithQuantity(String name, int count) {
+    return '$name ($count adet)';
+  }
 
   @override
   String get receiptNoItems =>

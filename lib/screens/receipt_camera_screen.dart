@@ -105,6 +105,15 @@ class _ReceiptCameraScreenState extends State<ReceiptCameraScreen> {
               const Icon(Icons.document_scanner_outlined, size: 64),
               const SizedBox(height: 16),
               Text(texts.receiptCameraHint, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              // Most reading mistakes come from the photo, so the tips are
+              // shown before it is taken.
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(texts.receiptPhotoTips),
+                ),
+              ),
               if (_error != null) ...[
                 const SizedBox(height: 16),
                 Text(

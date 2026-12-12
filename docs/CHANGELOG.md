@@ -13,6 +13,24 @@ Entry format:
 
 ---
 
+## 2026-12-12 — Receipt test reports from the phone and a measure set (Enes Yahya Bodur)
+
+- A test APK (`--dart-define=RECEIPT_TEST=true`) shows "Copy test report" on the receipt check screen. After a confirmation it copies the phone's OCR lines with their positions, what the app read and the values the tester checked. Card, approval, tax and phone numbers are replaced with zeros; the photo is not included. The normal APK does not show the button.
+- Empty fields, fields that still have a red note and the VAT are saved as unknown and are not scored, so a report copied without checking does not count as right.
+- New `tool/add_receipt_report.dart` turns a report into a photo test. The right answers moved from `receipt_photo_test.dart` to `test/fixtures/receipts/photo_answers.json`.
+- Photos are in a dev set (rules are written from them) or a measure set (only scored), so the accuracy on receipts the parser has not seen can be reported. Every third new receipt goes to the measure set; all photos of one receipt stay in one set. The 18 photos so far are all in the dev set.
+- `readReceiptLines` returns the OCR lines with their corners; the photo screen passes them to the check screen.
+- README and the roadmap line of the receipt accuracy task are brought up to date.
+
+## 2026-12-12 — Unreadable item names, quantities and retaking a receipt photo (Enes Yahya Bodur)
+
+- An item name that is only OCR noise ("CtK 3OF") is left empty with "Name could not be read"; a name with some noise or a word between two known words ("ÜLKER CtK 3OF 36", "HAVLC PAKET") is kept with a red "May be misread, check it" note. Units and codes such as "1500G", "4X10" and "CR2032" are not noise. No right name in the test receipts lost its text or got a note.
+- The word list no longer changes "HAVLC" to HAVLU: the receipt says HAVUÇ, and the word is now one letter from both.
+- A read date more than 30 days ago gets a red note to check the year (the A101 receipt is from 2026, but its faint 6 is read as 5). The photo test now expects the real year, so its date score is 14/18 and not 16/18.
+- The number of pieces ("9Adt X *25,00") is kept with the item; the check screen shows "9 × 25,00 ₺" and the item split gets "ÇAY (9 adet)".
+- The camera screen shows photo tips, and when the total could not be read the check screen has a "Retake photo" button.
+- ML Kit Document Scanner was looked at and not added (Android only, downloads a module on first use, its own screen); see `docs/Fis_Okuma_Dogruluk.md`.
+
 ## 2026-12-12 — Receipt store names, discounts and clearer warnings after the second phone test (Enes Yahya Bodur)
 
 - Store name: the row above the owner's name ("ASLI KURTULUŞ") is the store, so a receipt photographed under another receipt or label still finds its store (TAVURNA instead of nothing). A second row with the kind of place is added ("EROL USTA PİDE VE GÜVEÇ SALONU"). "TARİHİ" is no longer taken for the date label. Split and misread words are fixed with the word list: "MI VSIM BALIK SOF RAST" → "MEVSİM BALIK SOFRASI", "KOŞEM P|LAL" → "KOŞEM PİLAV", "CANKUR TARAN" → "CANKURTARAN".

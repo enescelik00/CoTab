@@ -632,6 +632,12 @@ abstract class AppLocalizations {
   /// **'Photograph a receipt or choose a photo to try reading its text.'**
   String get receiptCameraHint;
 
+  /// Tips on the receipt camera screen, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'For a good photo:\n• Put the receipt flat on a table, alone.\n• Take it from above and close, so the receipt fills the photo.\n• Avoid shadows and shine.'**
+  String get receiptPhotoTips;
+
   /// No description provided for @receiptTakePhoto.
   ///
   /// In en, this message translates to:
@@ -984,6 +990,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For the item split, the discount is shared out over the items by their prices.'**
   String get receiptDiscountNote;
+
+  /// Button on the receipt check screen of a test APK. Copies the OCR lines and the checked values, which become a test.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy test report'**
+  String get receiptCopyTestReport;
+
+  /// Asked before the test report is copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you compare every field with the receipt? The report saves the values on this screen as the right answers.'**
+  String get receiptTestReportQuestion;
+
+  /// Added to the test report question when some fields are empty or have a red note.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty fields and fields with a red note are saved as unknown, not as right answers.'**
+  String get receiptTestReportUnknown;
+
+  /// Button that copies the test report.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked, copy'**
+  String get receiptTestReportConfirm;
+
+  /// Shown after the test report was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Test report copied.'**
+  String get receiptTestReportCopied;
+
+  /// Red note under an item name that OCR may have read wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'May be misread, check it'**
+  String get receiptItemNameCheck;
+
+  /// Red note under a read date that is more than 30 days ago.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is more than 30 days ago. Check the year.'**
+  String get receiptDateOld;
+
+  /// Under an item amount: how many were bought and the price of one. unitPrice is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {unitPrice}'**
+  String receiptItemQuantity(int count, String unitPrice);
+
+  /// An item name with how many were bought, used in the item split.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({count} pcs)'**
+  String receiptItemNameWithQuantity(String name, int count);
 
   /// Shown on the receipt check screen when the item list is empty.
   ///

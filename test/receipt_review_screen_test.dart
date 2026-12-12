@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -9,6 +12,7 @@ import 'package:cotab/screens/add_expense_screen.dart';
 import 'package:cotab/screens/receipt_camera_screen.dart';
 import 'package:cotab/screens/receipt_preview_screen.dart';
 import 'package:cotab/screens/receipt_review_screen.dart';
+import 'package:cotab/services/receipt_ocr_service.dart';
 import 'package:cotab/services/theme_service.dart';
 import 'package:cotab/utils/receipt_parser.dart';
 import 'package:cotab/widgets/expense_tile.dart';
@@ -46,6 +50,8 @@ Future<void> openReview(
   WidgetTester tester,
   ParsedReceipt receipt, {
   bool withGroup = true,
+  List<OcrLine>? ocrLines,
+  bool showTestReport = false,
 }) async {
   // A tall screen, so the whole form fits and every button can be tapped.
   tester.view.physicalSize = const Size(800, 2400);
@@ -60,6 +66,8 @@ Future<void> openReview(
         group: withGroup ? testGroup : null,
         members: withGroup ? testMembers : const [],
         currentUserId: withGroup ? 'ali' : null,
+        ocrLines: ocrLines,
+        showTestReport: showTestReport,
       ),
     ),
   );
@@ -140,7 +148,80 @@ void main() {
     expect(find.text('The items match the receipt total.'), findsOneWidget);
     expect(checkLineColor(tester), colorsOf(tester).primary);
     expect(find.textContaining('total could not be read'), findsNothing);
-    expect(find.textContaining('could not be read'), findsNothing);
+    expect(find.textContaining('store name could not be read'), findsNothing);
+    // The date is more than 30 days ago, so its year should be checked.
+    expect(
+      find.text('This date is more than 30 days ago. Check the year.'),
+      findsOne,
+    );
+  });
+
+  testWidgets('A recent date and right names have no notes', (tester) async {
+    final now = DateTime.now();
+    await openReview(
+      tester,
+      ParsedReceipt(
+        storeName: 'Migros',
+        date: DateTime(now.year, now.month, now.day),
+        total: 4500,
+        items: const [ParsedReceiptItem(name: 'Süt 1L', amount: 4500)],
+      ),
+    );
+
+    expect(find.textContaining('Check the'), findsNothing);
+    expect(find.textContaining('check it'), findsNothing);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+  });
+
+  testWidgets('A name that may be misread has a note until it is changed', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    await openReview(
+      tester,
+      ParsedReceipt(
+        storeName: 'A101',
+        date: DateTime(now.year, now.month, now.day),
+        total: 2950,
+        items: const [
+          ParsedReceiptItem(name: 'HAVLC PAKET', amount: 2950, checkName: true),
+        ],
+      ),
+    );
+
+    expect(find.text('May be misread, check it'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'HAVLC PAKET'),
+      'HAVUÇ PAKET',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('May be misread, check it'), findsNothing);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+  });
+
+  testWidgets('The number of pieces is shown and goes to the split', (
+    tester,
+  ) async {
+    await openReview(
+      tester,
+      ParsedReceipt(
+        storeName: 'Cankurtaran',
+        date: DateTime(2025, 3, 14),
+        total: 25000,
+        items: const [
+          ParsedReceiptItem(name: 'ÇAY', amount: 22500, quantity: 9),
+          ParsedReceiptItem(name: 'SU', amount: 2500),
+        ],
+      ),
+    );
+
+    expect(find.text('9 × 25,00 ₺'), findsOneWidget);
+
+    await tapContinue(tester);
+    final form = tester.widget<AddExpenseScreen>(find.byType(AddExpenseScreen));
+    expect(form.items.map((item) => item.name).toList(), ['ÇAY (9 pcs)', 'SU']);
   });
 
   testWidgets('Fields that were not read say why they are empty', (
@@ -288,6 +369,99 @@ void main() {
     expect(find.text('Total: 125,00 ₺ of 125,00 ₺'), findsOneWidget);
   });
 
+  testWidgets('The test report button is only in a test APK', (tester) async {
+    await openReview(
+      tester,
+      fullReceipt,
+      ocrLines: [OcrLine.fromBox('MIGROS', const Rect.fromLTWH(0, 0, 100, 20))],
+    );
+    expect(find.text('Copy test report'), findsNothing);
+  });
+
+  testWidgets('The test report has the lines and the checked values', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final now = DateTime.now();
+    await openReview(
+      tester,
+      ParsedReceipt(
+        date: DateTime(now.year, now.month, now.day),
+        total: 2950,
+        items: const [
+          ParsedReceiptItem(name: 'HAVLC PAKET', amount: 2950, checkName: true),
+        ],
+      ),
+      ocrLines: [
+        OcrLine.fromBox(
+          'HAVLC PAKET  29,50',
+          const Rect.fromLTWH(0, 0, 200, 20),
+        ),
+        OcrLine.fromBox(
+          '52352900****9753 228249',
+          const Rect.fromLTWH(0, 30, 200, 20),
+        ),
+      ],
+      showTestReport: true,
+    );
+
+    // The tester fixes the name; the store stays empty.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'HAVLC PAKET'),
+      'HAVUÇ PAKET',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy test report'));
+    await tester.pumpAndSettle();
+
+    // The empty store is saved as unknown, not as a right answer.
+    expect(find.textContaining('saved as unknown'), findsOneWidget);
+    await tester.tap(find.text('Checked, copy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Test report copied.'), findsOneWidget);
+    final report = jsonDecode(copied!) as Map<String, Object?>;
+    expect(report['unknown'], ['vat', 'store']);
+    expect(report['changed'], ['items']);
+    final checked = report['checked'] as Map;
+    expect(checked['total'], 2950);
+    expect(checked['items'], [
+      {'name': 'HAVUÇ PAKET', 'amount': 2950},
+    ]);
+    // Card and approval numbers are replaced with zeros.
+    final lines = report['lines'] as List;
+    expect((lines[1] as Map)['text'], '00000000****0000 000000');
+  });
+
+  testWidgets('Cancel does not copy the test report', (tester) async {
+    await openReview(
+      tester,
+      fullReceipt,
+      ocrLines: [OcrLine.fromBox('MIGROS', const Rect.fromLTWH(0, 0, 100, 20))],
+      showTestReport: true,
+    );
+    await tester.tap(find.text('Copy test report'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Test report copied.'), findsNothing);
+  });
+
   testWidgets('A discount is shown apart and shared out for the split', (
     tester,
   ) async {
@@ -422,6 +596,78 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Check receipt'));
     await tester.pumpAndSettle();
     expect(find.byType(ReceiptReviewScreen), findsOneWidget);
+  });
+
+  testWidgets('The photo screen passes the OCR lines on', (tester) async {
+    final lines = [
+      OcrLine.fromBox('MIGROS', const Rect.fromLTWH(0, 0, 100, 20)),
+      OcrLine.fromBox('TOPLAM', const Rect.fromLTWH(0, 40, 100, 20)),
+      OcrLine.fromBox('45,00', const Rect.fromLTWH(150, 40, 60, 20)),
+    ];
+    await tester.pumpWidget(
+      CoTabApp(
+        home: ReceiptPreviewScreen(
+          photo: XFile('missing-receipt.jpg'),
+          readLines: (_) async => lines,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Read text'));
+    await tester.pumpAndSettle();
+
+    final review = tester.widget<ReceiptReviewScreen>(
+      find.byType(ReceiptReviewScreen),
+    );
+    expect(review.ocrLines, lines);
+    expect(review.receipt.total, 4500);
+  });
+
+  testWidgets('Without a total, the check screen offers to take it again', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      CoTabApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Column(
+              children: [
+                const Text('Camera screen'),
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ReceiptPreviewScreen(
+                        photo: XFile('missing-receipt.jpg'),
+                        readText: (_) async => 'Ngz Rd Hal iteas\nKAL 12,00',
+                      ),
+                    ),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read text'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReceiptReviewScreen), findsOneWidget);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Retake photo'));
+    await tester.pumpAndSettle();
+
+    // Both the check screen and the photo screen are closed.
+    expect(find.byType(ReceiptReviewScreen), findsNothing);
+    expect(find.byType(ReceiptPreviewScreen), findsNothing);
+    expect(find.text('Camera screen'), findsOneWidget);
+  });
+
+  testWidgets('With a total there is no retake button', (tester) async {
+    await openReview(tester, fullReceipt);
+    expect(find.text('Retake photo'), findsNothing);
   });
 
   testWidgets('After saving, the photo and check screens close', (

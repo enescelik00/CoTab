@@ -82,7 +82,8 @@ String orderReceiptLines(List<OcrLine> lines) {
       .join('\n');
 }
 
-Future<String> readReceiptText(String imagePath) async {
+// Reads the text lines of a receipt photo with their corners.
+Future<List<OcrLine>> readReceiptLines(String imagePath) async {
   final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
   try {
     final image = InputImage.fromFilePath(imagePath);
@@ -93,7 +94,7 @@ Future<String> readReceiptText(String imagePath) async {
         lines.add(OcrLine(text: line.text, corners: _cornersOf(line)));
       }
     }
-    return lines.isEmpty ? result.text : orderReceiptLines(lines);
+    return lines;
   } finally {
     await recognizer.close();
   }

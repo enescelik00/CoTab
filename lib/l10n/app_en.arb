@@ -391,6 +391,10 @@
   },
   "scanReceiptTitle": "Scan receipt",
   "receiptCameraHint": "Photograph a receipt or choose a photo to try reading its text.",
+  "receiptPhotoTips": "For a good photo:\n• Put the receipt flat on a table, alone.\n• Take it from above and close, so the receipt fills the photo.\n• Avoid shadows and shine.",
+  "@receiptPhotoTips": {
+    "description": "Tips on the receipt camera screen, one per line."
+  },
   "receiptTakePhoto": "Take photo",
   "receiptChooseFromGallery": "Choose from gallery",
   "receiptChooseAnother": "Choose another photo",
@@ -617,6 +621,58 @@
   "receiptDiscountNote": "For the item split, the discount is shared out over the items by their prices.",
   "@receiptDiscountNote": {
     "description": "Shown under the discount field on the receipt check screen."
+  },
+  "receiptCopyTestReport": "Copy test report",
+  "@receiptCopyTestReport": {
+    "description": "Button on the receipt check screen of a test APK. Copies the OCR lines and the checked values, which become a test."
+  },
+  "receiptTestReportQuestion": "Did you compare every field with the receipt? The report saves the values on this screen as the right answers.",
+  "@receiptTestReportQuestion": {
+    "description": "Asked before the test report is copied."
+  },
+  "receiptTestReportUnknown": "Empty fields and fields with a red note are saved as unknown, not as right answers.",
+  "@receiptTestReportUnknown": {
+    "description": "Added to the test report question when some fields are empty or have a red note."
+  },
+  "receiptTestReportConfirm": "Checked, copy",
+  "@receiptTestReportConfirm": {
+    "description": "Button that copies the test report."
+  },
+  "receiptTestReportCopied": "Test report copied.",
+  "@receiptTestReportCopied": {
+    "description": "Shown after the test report was copied."
+  },
+  "receiptItemNameCheck": "May be misread, check it",
+  "@receiptItemNameCheck": {
+    "description": "Red note under an item name that OCR may have read wrong."
+  },
+  "receiptDateOld": "This date is more than 30 days ago. Check the year.",
+  "@receiptDateOld": {
+    "description": "Red note under a read date that is more than 30 days ago."
+  },
+  "receiptItemQuantity": "{count} × {unitPrice}",
+  "@receiptItemQuantity": {
+    "description": "Under an item amount: how many were bought and the price of one. unitPrice is formatted money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unitPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptItemNameWithQuantity": "{name} ({count} pcs)",
+  "@receiptItemNameWithQuantity": {
+    "description": "An item name with how many were bought, used in the item split.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "receiptNoItems": "No items were found. You can add them, or continue and split the total equally.",
   "@receiptNoItems": {

@@ -18,7 +18,35 @@ Kapsam dokümanındaki kabul ölçütü: "Farklı fiş örneklerinde tarih ve to
 
 Kalemlerin düşük hedefi bilinçli: risk tablosunda yazdığı gibi önce toplam ve tarih otomatik okunur, kalemler onay ekranında kullanıcı tarafından düzeltilir. Onay ekranı "kalemlerin toplamı fiş toplamıyla eşleşmiyor" uyarısını bu yüzden gösterir.
 
-## Fiş nasıl eklenir? (bir fiş ≈ 2 dakika)
+## Telefondan test raporu ile fiş ekleme (önerilen yol, bir fiş ≈ 1 dakika)
+
+Bu yol telefonun kendi OCR çıktısını satır konumlarıyla kaydeder, doğru değerleri de testi yapanın onay ekranındaki düzeltmelerinden alır. Ayrıca not yazmak, ekran görüntüsü almak ya da emülatörde yeniden okutmak gerekmez.
+
+1. Test APK'sını derle: `flutter build apk --release --dart-define=RECEIPT_TEST=true`. "Test raporunu kopyala" düğmesi yalnızca bu APK'da görünür; normal APK'da yoktur.
+2. Fişi çek ve **Metni oku**'ya bas. Onay ekranında **bütün alanları kâğıt fişle karşılaştır** ve yanlışları düzelt: mağaza, tarih, toplam, indirim, ürün adları ve tutarları. Fazla ürünü sil, eksik ürünü ekle.
+3. En alttaki **Test raporunu kopyala**'ya bas ve "Kontrol ettim, kopyala" ile onayla. Kart, onay, vergi ve telefon numaraları (6 ve daha uzun rakam dizileri, yıldızlardan sonraki kart haneleri) kopyalanmadan önce sıfırlanır. Fotoğraf rapora girmez.
+4. Raporu bir metin dosyasına yapıştır (ör. `rapor.txt`) ve `dart run tool/add_receipt_report.dart rapor.txt` çalıştır. Araç satırları `test/fixtures/receipts/ocr/testN.json`, doğru değerleri `test/fixtures/receipts/photo_answers.json` dosyasına yazar.
+5. `flutter test test/receipt_photo_test.dart` çalıştır.
+
+**Bilinmeyen alanlar:** Rapor, ekrandaki değerleri doğru cevap sayar. Bu yüzden boş bırakılan alanlar, hâlâ kırmızı notu olan alanlar (okunamadı, kontrol et, 30 günden eski tarih) ve ekranda değiştirilemeyen KDV "bilinmiyor" olarak kaydedilir ve puana katılmaz. Ürünler ancak hepsinin adı ve tutarı dolu, notsuz ve ürünler − indirim = toplam ise bilinir. Düzeltilmemiş ama notsuz bir yanlış (ör. mağaza adında tek harf hatası) bilinemez; bu yüzden onay penceresi alanların fişle karşılaştırıldığını sorar.
+
+## Geliştirme ve ölçüm fişleri
+
+`photo_answers.json` dosyasında her fotoğrafın bir "set" değeri vardır:
+
+- **dev (geliştirme):** Kurallar bu fişlerin hatalarına bakılarak yazılır. Testin alt sınırları yalnızca bu sete uygulanır.
+- **measure (ölçüm):** Bu fişlerin hatalarına bakılıp kural yazılmaz, yalnızca puanları ölçülür. Ayrıştırıcının **görmediği** fişlerde ne kadar doğru olduğunu bu set gösterir; raporda bu sayı kullanılır.
+
+Kurallar:
+
+- Ayırmayı araç yapar: rapordan gelen her üç yeni fişten biri ölçüme gider (istenirse `--set dev` / `--set measure`).
+- Aynı fişin bütün fotoğrafları aynı settedir (araç aynı tarih ve toplamdan aynı fişi tanır). Yoksa aynı fiş iki tarafta olur ve ölçüm bozulur.
+- Ölçüm fişlerinin metnine bakılmaz, yalnızca test çıktısındaki puan satırına bakılır.
+- Bir turun sonunda ölçüm fişleri geliştirme setine geçirilebilir ve yeni ölçüm fişleri toplanır; böylece hiçbir fiş kullanılmadan kalmaz.
+- 18 eski fotoğrafın hepsi geliştirme setindedir: hepsine bakılarak kural yazıldı. Bu yüzden onların puanı iyimserdir.
+- Ölçüm seti 15–20 fişten azken sayı oynaktır (bir fiş büyük fark yaratır); bunu raporda belirtmek gerekir.
+
+## Metin dosyasıyla fiş ekleme (eski yol, bir fiş ≈ 2 dakika)
 
 1. Uygulamada bir grubu aç, fiş simgesine dokun, fişin fotoğrafını çek (veya galeriden seç) ve **Metni oku**'ya bas.
 2. Önizleme ekranındaki **Ham metin** bölümünü aç, metni seçip kopyala.
@@ -35,7 +63,7 @@ Ham metin yetmediğinde (eğik, yan çekilmiş veya buruşuk fişlerde sorun sat
 
 1. Fotoğrafları emülatöre veya telefona gönder ve `tool/receipt_ocr_dump.dart` aracını çalıştır (adımlar dosyanın başında yazıyor). Araç, uygulamanın kullandığı ML Kit okuyucusuyla her satırın metnini ve dört köşesini `ocr_dump.json` dosyasına yazar.
 2. Her fotoğrafın satırlarını `test/fixtures/receipts/ocr/testN.json` olarak kaydet. Kart numarasını ve onay kodlarını sıfırla.
-3. Fişin gerçek değerlerini `test/receipt_photo_test.dart` içindeki listeye ekle.
+3. Fişin gerçek değerlerini `test/fixtures/receipts/photo_answers.json` dosyasına ekle.
 4. `flutter test test/receipt_photo_test.dart` çalıştır. Test, satır sıralamasını ve ayrıştırmayı uygulamadakiyle aynı şekilde çalıştırır ve her alanın doğruluğunu yazar.
 
 ## Çekim koşulları
@@ -65,7 +93,7 @@ En az 20 fiş; en az 5 farklı zincir (ör. Migros, BİM, A101, ŞOK, CarrefourS
 | 2 (gerçek fotoğraflar, düzeltmeden sonra) | 11.12.2026 | 15 fotoğraf, 8 fiş | 14/15 | 13/15 | 12/15 | 9/14 | 13/15 (toplamı tutan 13/15) |
 | 3 (telefon testinden sonra) | 11.12.2026 | 15 fotoğraf, 8 fiş | 14/15 | 13/15 | 13/15 | 10/14, yanlış mağaza adı 0 | 14/15 (toplamı tutan 14/15) |
 | 4 (yeni fişler eklenince, düzeltmeden önce) | 12.12.2026 | 18 fotoğraf, 11 fiş | 17/18 | 15/18 | 16/18 | 10/18, yanlış mağaza adı 1 | 17/18 |
-| 4 (2. telefon testinden sonra) | 12.12.2026 | 18 fotoğraf, 11 fiş | 17/18 | 16/18 | 16/18 | 15/18, yanlış mağaza adı 0 | 17/18 (indirimle birlikte toplamı tutan 17/18) |
+| 4 (2. telefon testinden sonra) | 12.12.2026 | 18 fotoğraf, 11 fiş | 17/18 | 14/18 (önce yanlışlıkla 16/18 yazıldı, bkz. 5. tur) | 16/18 | 15/18, yanlış mağaza adı 0 | 17/18 (indirimle birlikte toplamı tutan 17/18) |
 
 Tur 1 ve 2'nin fotoğrafları: A101 (buruşuk, 2 çekim), Cankurtaran Sosyal Tesisleri (10 kalem), Köşem Pilav, Chef, bir restoran fişi, Beyoğlu Profiterol (yan, eğik, uzak ve bulanık, 4 çekim), Mevsim Balık Sofrası (3 çekim, biri çok uzaktan) ve indirimli bir e-arşiv faturası (2 çekim).
 
@@ -129,6 +157,22 @@ Bu turda telefondaki "Okunan metin" de ekran görüntüsüyle birlikte geldi. Me
 
 **Düzeltilemeyenler:** "TATLI" uzak çekimde "IAILI"/"JAILI", "HAVLU" buruşuk fişte "HAULC" okunuyor; iki harf yanlış olduğu için sözlük düzeltmiyor (gevşetmek "KOVA" → "KOLA" gibi yanlış düzeltmeler getiriyor). "KÖŞEM" telefonda "KOŞEM" okunuyor. "GÜVEÇTE MANTARLI PIL" ve "DUBAI ÇİKOLATALI PAS" fişte de böyle kısaltılmış (yazarkasa ürün adını 20 karakterde kesiyor). Çok uzak çekimde (test13) telefon hiçbir şey okuyamadı.
 
+## Okunaksız ürün adları, adet ve yeniden çekme (12.12.2026, 5. tur)
+
+| Konu | Neden | Çözüm |
+| --- | --- | --- |
+| A101'de "ÜLKER CtK 3OF 36", "HCI", "SOTES 503s YOĞURT" gibi anlamsız ürün adları | Buruşuk fişte OCR harfleri yanlış okuyor; ürün adlarında mağaza adındaki gibi bir okunaklılık kontrolü yoktu | Ad kelime kelime kontrol ediliyor. Kelime ortasında büyük harf ("CtK") ya da birim/kod olmayan harf-rakam karışımı ("3OF", "503s") gürültü sayılıyor. Bütün kelimeler gürültüyse ad boş kalıyor ve "Adı okunamadı" yazıyor; bir kısmı gürültüyse ad kalıyor ve altında kırmızı "Yanlış okunmuş olabilir, kontrol et" yazıyor. "1500G", "4X10", "CR2032", "gr" gibi birimler ve kodlar gürültü sayılmıyor |
+| "HAVLC PAKET" sözlükle "HAVLU PAKET" yapılıyordu, oysa fişte "HAVUÇ PAKET" yazıyor | Sözlükte HAVUÇ yoktu; sözlük emin ama yanlış bir düzeltme yaptı | HAVUÇ eklendi. "HAVLC" artık iki kelimeye de bir harf uzaklıkta olduğu için değiştirilmiyor, "kontrol et" notu alıyor. Sözlük iki kelime arasında kararsızsa düzeltmiyor |
+| A101'de tarih 10.12.2025, doğrusu 10.12.2026 | Üstteki TARİH satırında yıl buruşukluktan okunmuyor; alttaki banka satırında 6'nın üstü silik basılmış, OCR 5 okuyor. Fotoğraf testindeki beklenen değer de yanlışlıkla 2025 yazılmıştı | Yıl tahmin edilmiyor. Okunan tarih 30 günden eskiyse onay ekranında kırmızı "Bu tarih 30 günden eski. Yılı kontrol et." notu çıkıyor. Test beklentisi 2026 yapıldı; gerçek tarih doğruluğu 14/18 |
+| Adet bilgisi kayboluyordu ("9Adt X *25,00" → yalnızca ÇAY 225,00) | Adet satırı yalnızca tutar için okunuyordu | Tam sayı adet (2 ve üstü) ürünle birlikte tutuluyor; tutar adedin tam katıysa onay ekranında tutarın altında "9 × 25,00 ₺" yazıyor ve bölüştürmeye ad "ÇAY (9 adet)" olarak geçiyor. Kilo ("0,750 KG") adet sayılmıyor. Adede göre bölüştürme (kişi başına adet) model ve bölüştürme kodunu değiştirmeyi gerektirdiği için ekibe öneri olarak bırakıldı |
+| Uzak ve bulanık fotoğraflar | Fotoğraf kötüyse kural düzeltemez | Kamera ekranında çekim ipuçları var (tek başına, düz, tam üstten, yakından, gölgesiz). Toplam okunamazsa onay ekranındaki kırmızı kutuda "Yeniden çek" düğmesi var; kamera ekranına döner |
+
+Bu değişikliklerden sonra 18 fotoğrafta, 9 örnek fişte ve 11 telefon metninde doğru okunan hiçbir ürün adı boşaltılmadı ya da işaretlenmedi; gürültü testi (1.092 varyant) ve 32 zor fiş öncekiyle aynı sonucu verdi.
+
+**Hâlâ yakalanamayan:** "IAILI" (TATLI) ve "HAULC" (HAVUÇ) düzgün büyük harfle yazılmış, iki harfi yanlış kelimeler. Kelimenin kendisinde hata izi yok; bunları işaretlemek için iki harf uzaklığa bakmak gerekiyor, bu da "ÇORBA", "TAVA", "PAKETİ" gibi doğru adları da işaretliyordu. Bu yüzden işaretlenmiyorlar.
+
+**ML Kit Document Scanner değerlendirmesi:** Paket mevcut paketlerle çakışmadan eklenebiliyor (yalnızca bir paket ekleniyor), ama eklenmedi: yalnızca Android'de ve Google Play hizmetleri olan telefonlarda çalışıyor (iOS ve Huawei'de yok), ilk kullanımda tarayıcı modülünü internetten indiriyor (uygulama çevrimdışı çalışacak şekilde tasarlandı), kendi ekranı uygulamanın temasına uymuyor ve otomatik testle denenemiyor. En büyük faydası fişi kırpmak; kırpıp büyütmenin okumayı iyileştirmediği daha önce denendi (aşağıda). Yerine çekim ipuçları ve "Yeniden çek" düğmesi eklendi.
+
 **Denenip bırakılan:** Uzak fotoğraflar için fişi fotoğraftan kesip büyüterek ikinci kez OCR'dan geçirmek denendi. Satır sayısı ve güven puanı neredeyse değişmedi (test13'te 2 satırdan 4'e çıktı) ve fiş başına 2–4 saniye ekledi. Sorun çözünürlük değil bulanıklık olduğu için uygulamaya eklenmedi.
 
 **OCR'ın kendi sınırı:** test13 (çok uzak) ve test9'un üst kısmında okunacak metin yok; buruşuk A101'de bir ürünün adı (119,50 TL) telefonda "HCI" diye okundu, emülatörde hiç okunmadı. Bunlar kuralla düzeltilemez; uygulama alanı boş bırakıp nedenini yazıyor.
@@ -149,6 +193,7 @@ Bu turda telefondaki "Okunan metin" de ekran görüntüsüyle birlikte geldi. Me
 - Fotoğrafta fişin üstünde başka bir kâğıt (etiket, başka fiş) varsa onun yazısı da okunur. Fişte sahip adı satırı varsa mağaza yine bulunur (test6); yoksa yanlış satır seçilebilir. Fişi tek başına çekmek en iyisidir.
 - Sahip adı yalnızca `receiptFirstNames` listesindeki adlarla tanınır. Mağaza kelimeleri ve semt adları da `receipt_words.dart`'taki sözlükten düzeltilir; listede olmayan bir ad okunduğu gibi kalır.
 - Çok buruşuk fişte mağaza adı ve bazı ürün adları okunamaz (test1, test2). Bilinen bir zincirse adı zincir listesinden bulunur, değilse alan boş kalır. Tutarı okunan ama adı okunamayan ürün boş adla ve "Adı okunamadı" notuyla gelir.
-- Sözlük düzeltmesi yalnızca `lib/utils/receipt_words.dart`'taki kelimelerde çalışır. Sık yanlış okunan bir kelime görülürse oraya eklenir.
+- Sözlük düzeltmesi yalnızca `lib/utils/receipt_words.dart`'taki kelimelerde çalışır. Sık yanlış okunan bir kelime görülürse oraya eklenir. Sözlük büyüdükçe yanlış düzeltme riski de artar (HAVLC → HAVLU örneği): yalnızca fişlerde sık geçen kelimeler eklenmeli, eklenen her kelimeden sonra testler çalıştırılmalı.
+- Bazı sözlük kelimeleri (CANKURTARAN, EYÜP, PROFİTEROL, GÜVEÇÇİSİ) test fişlerinde görüldüğü için eklendi. Kurallar geneldir, ama eşikler 11 fişe göre ayarlandı; yeni fişlerde mağaza ve ürün adı doğruluğu daha düşük çıkabilir.
 - Çok uzaktan veya bulanık çekilen fotoğrafta (test9, test13) OCR çok az satır okur; bu bir ayrıştırma hatası değildir.
 - ML Kit yalnızca Latin alfabesi modeliyle çalışır ve cihaz üzerinde çalışır; internet gerekmez.

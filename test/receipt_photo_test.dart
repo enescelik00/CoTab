@@ -1,12 +1,16 @@
-// Real receipt photos, read by ML Kit on an Android emulator with
-// tool/receipt_ocr_dump.dart. Each test/fixtures/receipts/ocr/testN.json file
+// Real receipt photos. Each test/fixtures/receipts/ocr/testN.json file
 // holds the text and the four corners of every OCR line, so these tests run
-// the same row ordering and parsing as the app, without a phone.
-// Card numbers and approval codes in the files are replaced with zeros.
+// the same row ordering and parsing as the app, without a phone. The files
+// come from tool/receipt_ocr_dump.dart (emulator) or from test reports
+// copied on a phone (tool/add_receipt_report.dart). Card numbers and
+// approval codes in the files are replaced with zeros.
 //
-// test7-test10, test11-test13 and test14-test15 are the same receipt photographed
-// in different ways (turned by 90 degrees, tilted, from far away, blurry).
-// In test6 another receipt and a label lie above the receipt.
+// test/fixtures/receipts/photo_answers.json says what is really printed on
+// each receipt. Photos of the same receipt have the same "receipt" name.
+// Every receipt is in one of two sets:
+// - dev: the parser rules were written while looking at these receipts.
+// - measure: nobody looks at these to write rules. Their score shows how
+//   well the parser reads receipts it has not seen.
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,138 +18,6 @@ import 'package:cotab/services/receipt_ocr_service.dart';
 import 'package:cotab/utils/receipt_parser.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-// What is really printed on each receipt. The store is a word of its name;
-// null means the store name is not checked.
-const _receipts = {
-  'test1': (
-    store: 'A101',
-    date: '2025-12-10',
-    total: 20800,
-    vat: 222,
-    items: 4,
-  ),
-  'test2': (
-    store: 'A101',
-    date: '2025-12-10',
-    total: 20800,
-    vat: 222,
-    items: 4,
-  ),
-  'test3': (
-    store: 'CANKURTARAN',
-    date: '2026-11-22',
-    total: 257500,
-    vat: 23409,
-    items: 10,
-  ),
-  'test4': (
-    store: 'PILAV',
-    date: '2026-11-30',
-    total: 54000,
-    vat: 4909,
-    items: 1,
-  ),
-  'test5': (
-    store: 'CHEF',
-    date: '2026-11-13',
-    total: 45500,
-    vat: 4136,
-    items: 1,
-  ),
-  // The store is TAVURMA; OCR reads the M as N.
-  'test6': (
-    store: 'TAVUR',
-    date: '2026-11-12',
-    total: 73000,
-    vat: 6636,
-    items: 1,
-  ),
-  'test7': (
-    store: 'PROFITEROL',
-    date: '2026-11-13',
-    total: 60000,
-    vat: 5455,
-    items: 1,
-  ),
-  'test8': (
-    store: 'PROFITEROL',
-    date: '2026-11-13',
-    total: 60000,
-    vat: 5455,
-    items: 1,
-  ),
-  'test9': (
-    store: 'PROFITEROL',
-    date: '2026-11-13',
-    total: 60000,
-    vat: 5455,
-    items: 1,
-  ),
-  'test10': (
-    store: 'PROFITEROL',
-    date: '2026-11-13',
-    total: 60000,
-    vat: 5455,
-    items: 1,
-  ),
-  'test11': (
-    store: 'BALIK',
-    date: '2026-11-27',
-    total: 90000,
-    vat: 8182,
-    items: 1,
-  ),
-  'test12': (
-    store: 'BALIK',
-    date: '2026-11-27',
-    total: 90000,
-    vat: 8182,
-    items: 1,
-  ),
-  'test13': (
-    store: 'BALIK',
-    date: '2026-11-27',
-    total: 90000,
-    vat: 8182,
-    items: 1,
-  ),
-  'test14': (
-    store: 'AYSEL',
-    date: '2026-11-15',
-    total: 49901,
-    vat: 4537,
-    items: 2,
-  ),
-  'test15': (
-    store: 'AYSEL',
-    date: '2026-11-15',
-    total: 49901,
-    vat: 4537,
-    items: 2,
-  ),
-  'test16': (
-    store: 'EROL USTA PIDE',
-    date: '2026-11-18',
-    total: 64000,
-    vat: 5818,
-    items: 1,
-  ),
-  'test17': (
-    store: 'PILAV',
-    date: '2026-11-06',
-    total: 62000,
-    vat: 5636,
-    items: 1,
-  ),
-  'test18': (
-    store: 'TARIHI',
-    date: '2026-11-06',
-    total: 64000,
-    vat: 5818,
-    items: 1,
-  ),
-};
 
 List<OcrLine> _readLines(String name) {
   final file = File('test/fixtures/receipts/ocr/$name.json');
@@ -181,56 +53,40 @@ String _letters(String text) => text
 
 void main() {
   test('real receipt photo accuracy', () {
-    var totals = 0;
-    var dates = 0;
-    var vats = 0;
-    var itemCounts = 0;
-    var stores = 0;
-    var wrongStores = 0;
-    var checkedStores = 0;
+    final answers =
+        jsonDecode(
+              File(
+                'test/fixtures/receipts/photo_answers.json',
+              ).readAsStringSync(),
+            )
+            as List;
+    final dev = _Score();
+    final measure = _Score();
 
-    for (final entry in _receipts.entries) {
-      final expected = entry.value;
-      final parsed = parseReceiptText(orderReceiptLines(_readLines(entry.key)));
-      if (parsed.total == expected.total) totals++;
-      if (_dateOnly(parsed.date) == expected.date) dates++;
-      if (parsed.vat == expected.vat) vats++;
-      if (parsed.items.length == expected.items) itemCounts++;
-      checkedStores++;
-      if (_letters(parsed.storeName ?? '').contains(_letters(expected.store))) {
-        stores++;
-      } else if (parsed.storeName != null) {
-        wrongStores++;
-      }
-
-      // Found items minus the discount must add up to the total, so the
-      // split is right.
-      if (parsed.items.isNotEmpty && parsed.total != null) {
-        expect(
-          parsed.itemsTotal - (parsed.discount ?? 0),
-          parsed.total,
-          reason: entry.key,
-        );
-      }
+    for (final answer in answers.cast<Map<String, Object?>>()) {
+      final photo = answer['photo'] as String;
+      final parsed = parseReceiptText(orderReceiptLines(_readLines(photo)));
+      final score = answer['set'] == 'measure' ? measure : dev;
+      score.add(answer, parsed);
     }
 
-    final count = _receipts.length;
-    debugPrint(
-      'Real photo accuracy ($count photos): total $totals/$count, '
-      'date $dates/$count, VAT $vats/$count, items $itemCounts/$count, '
-      'store $stores/$checkedStores',
-    );
+    debugPrint('Real photo accuracy, dev set: ${dev.summary()}');
+    debugPrint('Real photo accuracy, measure set: ${measure.summary()}');
+
     // Before the fixes of 2026-12-11: total 6/15, date 9/15, VAT 7/15,
     // items 5/15, and the items added up to the total on 1 photo of 15.
     // test16-test18 were added on 2026-12-12; before the fixes of that day
-    // the 18 photos gave store 10/18 (date 15/18).
-    expect(totals, greaterThanOrEqualTo(17));
-    expect(dates, greaterThanOrEqualTo(16));
-    expect(vats, greaterThanOrEqualTo(16));
-    expect(itemCounts, greaterThanOrEqualTo(17));
-    expect(stores, greaterThanOrEqualTo(15));
+    // the 18 photos gave store 10/18. The date was counted right on the
+    // A101 photos by mistake; with the real year it is 14/18.
+    // Only the dev set has limits: the measure set is only measured.
+    expect(dev.totals.right, greaterThanOrEqualTo(17));
+    expect(dev.dates.right, greaterThanOrEqualTo(14));
+    expect(dev.vats.right, greaterThanOrEqualTo(16));
+    expect(dev.itemCounts.right, greaterThanOrEqualTo(17));
+    expect(dev.stores.right, greaterThanOrEqualTo(15));
+    expect(dev.sums.right, greaterThanOrEqualTo(17));
     // A store name that cannot be read is left empty, never shown as noise.
-    expect(wrongStores, 0);
+    expect(dev.wrongStores, 0);
   });
 
   test('a receipt turned by 90 degrees is read like a straight one', () {
@@ -266,4 +122,69 @@ void main() {
     );
     expect(parsed.date, DateTime(2026, 11, 15, 16, 50));
   });
+}
+
+// Right answers out of the photos where the answer is known.
+class _Count {
+  var right = 0;
+  var checked = 0;
+
+  void add(bool isRight) {
+    checked++;
+    if (isRight) right++;
+  }
+
+  @override
+  String toString() => '$right/$checked';
+}
+
+// The score of one set of photos.
+class _Score {
+  final totals = _Count();
+  final dates = _Count();
+  final vats = _Count();
+  final itemCounts = _Count();
+  final stores = _Count();
+  // Photos where the found items minus the discount add up to the total,
+  // so the item split is right.
+  final sums = _Count();
+  // Item names read exactly right, when the answer has the names.
+  final names = _Count();
+  var wrongStores = 0;
+
+  void add(Map<String, Object?> answer, ParsedReceipt parsed) {
+    // Fields whose right answer is not known are not counted.
+    final unknown = (answer['unknown'] as List? ?? const []).cast<String>();
+    // A VAT of null is known: the receipt has no VAT.
+    bool known(String field) =>
+        answer.containsKey(field) && !unknown.contains(field);
+
+    if (known('total')) totals.add(parsed.total == answer['total']);
+    if (known('date')) dates.add(_dateOnly(parsed.date) == answer['date']);
+    if (known('vat')) vats.add(parsed.vat == answer['vat']);
+    if (known('items')) {
+      itemCounts.add(parsed.items.length == answer['items']);
+    }
+    if (known('store')) {
+      final store = _letters(answer['store'] as String);
+      final isRight = _letters(parsed.storeName ?? '').contains(store);
+      stores.add(isRight);
+      if (!isRight && parsed.storeName != null) wrongStores++;
+    }
+    if (parsed.items.isNotEmpty && parsed.total != null) {
+      sums.add(parsed.itemsTotal - (parsed.discount ?? 0) == parsed.total);
+    }
+    final itemNames = answer['itemNames'] as List?;
+    if (itemNames != null && !unknown.contains('items')) {
+      for (var i = 0; i < itemNames.length; i++) {
+        final name = i < parsed.items.length ? parsed.items[i].name : '';
+        names.add(_letters(name) == _letters(itemNames[i] as String));
+      }
+    }
+  }
+
+  String summary() =>
+      'total $totals, date $dates, VAT $vats, item count $itemCounts, '
+      'store $stores (wrong $wrongStores), items add up $sums, '
+      'item names $names';
 }

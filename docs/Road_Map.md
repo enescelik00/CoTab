@@ -147,7 +147,7 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 
 - Alınan ürünün harcamaya dönüşmesi, modüller arası bağlantılar (Enes Çelik + Ahmet Anıl Çay)
 - Offline senaryolar ve senkron çakışma testleri (Ahmet Anıl Çay)
-- Fiş okuma doğruluğunu 20+ gerçek fişle ölçme ve iyileştirme (Enes Yahya Bodur; yöntem docs/Fis_Okuma_Dogruluk.md, 8 örnek fiş testte)
+- Fiş okuma doğruluğunu 20+ gerçek fişle ölçme ve iyileştirme (Enes Yahya Bodur; yöntem docs/Fis_Okuma_Dogruluk.md; 11 gerçek fişin 18 fotoğrafı ve 9 örnek fiş testte; yeni fişler telefondan test raporuyla eklenir, bir kısmı yalnızca ölçüm için ayrılır)
 - Boş durum ekranları, hata mesajları, yükleme durumları, karanlık mod (herkes)
 - 3–5 kişilik gerçek kullanıcı testi (Enes Yahya Bodur; plan docs/Kullanici_Testi.md)
 - **Kapı 2 (25 Aralık):** özellik dondurma, bundan sonra yalnızca hata düzeltme

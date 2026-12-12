@@ -295,6 +295,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Photograph a receipt or choose a photo to try reading its text.';
 
   @override
+  String get receiptPhotoTips =>
+      'For a good photo:\n• Put the receipt flat on a table, alone.\n• Take it from above and close, so the receipt fills the photo.\n• Avoid shadows and shine.';
+
+  @override
   String get receiptTakePhoto => 'Take photo';
 
   @override
@@ -497,6 +501,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get receiptDiscountNote =>
       'For the item split, the discount is shared out over the items by their prices.';
+
+  @override
+  String get receiptCopyTestReport => 'Copy test report';
+
+  @override
+  String get receiptTestReportQuestion =>
+      'Did you compare every field with the receipt? The report saves the values on this screen as the right answers.';
+
+  @override
+  String get receiptTestReportUnknown =>
+      'Empty fields and fields with a red note are saved as unknown, not as right answers.';
+
+  @override
+  String get receiptTestReportConfirm => 'Checked, copy';
+
+  @override
+  String get receiptTestReportCopied => 'Test report copied.';
+
+  @override
+  String get receiptItemNameCheck => 'May be misread, check it';
+
+  @override
+  String get receiptDateOld =>
+      'This date is more than 30 days ago. Check the year.';
+
+  @override
+  String receiptItemQuantity(int count, String unitPrice) {
+    return '$count × $unitPrice';
+  }
+
+  @override
+  String receiptItemNameWithQuantity(String name, int count) {
+    return '$name ($count pcs)';
+  }
 
   @override
   String get receiptNoItems =>
