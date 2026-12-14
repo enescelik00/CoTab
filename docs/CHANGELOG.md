@@ -13,6 +13,14 @@ Entry format:
 
 ---
 
+## 2026-12-14 — Receipt branch brought up to date with main (Enes Yahya Bodur)
+
+- `main` (shopping list, chores, QR invites) is merged into the receipt branch. Both sides' texts are kept: 411 English and 214 Turkish texts, no text lost or changed.
+- `AddExpenseScreen` keeps the receipt parameters and `onSaved` from the shopping list.
+- The group screen keeps the shopping list and chores buttons; the receipt scan button still opens the camera with the group, its members and the signed-in user (`_openReceiptScan`). Without them the check screen hides "Continue to split", so a scanned receipt could not become an expense.
+- Checked with Flutter 3.41.1: `flutter analyze` reports no issues and all 238 tests pass.
+- `docs/Surum_Cikarma.md`: the phone smoke test also checks the receipt flow from a group, the QR invite, the shopping list and a chore reminder.
+
 ## 2026-12-14 — Bought items to expense (Ahmet Anıl Çay)
 
 - Shopping list: "Add as expense" above the bought items opens the expense form in the item split with every bought item that is not an expense yet (prices empty, to be typed in). After saving, the items get the new expense's id (`ShoppingService.linkToExpense`) and show "Bought by … · in expenses", so they are not offered again.

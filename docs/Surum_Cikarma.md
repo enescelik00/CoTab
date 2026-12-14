@@ -38,7 +38,7 @@ flutter build apk --release
 
 Not: Release derlemesi şimdilik debug anahtarıyla imzalanıyor (`android/app/build.gradle.kts`). Telefona doğrudan kurmak ve demo için bu yeterli. Play Store kapalı test yayını (opsiyonel) yapılırsa ayrı bir yükleme anahtarı (`*.keystore`, `.gitignore`'da) gerekir.
 
-ML Kit release derlemesinde ProGuard kuralları `android/app/proguard-rules.pro` dosyasındadır. Release APK'da fiş taramayı mutlaka bir kez deneyin; kural eksikse OCR yalnızca release'te çöker.
+ML Kit release derlemesinde ProGuard kuralları `android/app/proguard-rules.pro` dosyasındadır. Release APK'da fiş taramayı ve QR okumayı (mobile\_scanner da ML Kit kullanır) mutlaka bir kez deneyin; kural eksikse yalnızca release'te çöker.
 
 ## 4. Telefonda duman testi (5 dakika)
 
@@ -48,7 +48,10 @@ APK'yı temiz kurulumla (önce eski sürümü kaldırarak) gerçek telefonda den
 - [ ] Grup oluştur, ikinci telefondan davet koduyla katıl
 - [ ] Eşit bölüştürmeli bir harcama ekle; iki telefonda bakiyeler aynı
 - [ ] Uçak modunda harcama ekle, interneti aç; diğer telefona geçti
-- [ ] Fiş tara → onay ekranı → kalem bölüştürmesi → kaydet
+- [ ] Grup sayfasındaki fiş simgesinden fiş tara → onay ekranında "Bölüştürmeye geç" görünüyor → kalem bölüştürmesi → kaydet; harcama listesinde fiş simgesi var
+- [ ] QR ile katıl: bir telefonda davet QR'ını göster, diğerinde okut
+- [ ] Alışveriş listesi: ürün ekle, alındı işaretle, "Harcama olarak ekle" ile harcamaya çevir
+- [ ] Nöbet ekle; hatırlatma bildirimi geliyor
 - [ ] Hesaplaşma: önerilen ödemeyi kaydet
 - [ ] Karanlık mod ve Türkçe dil
 

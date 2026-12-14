@@ -49,7 +49,7 @@ Kod öğrenci seviyesinde ve sade tutulur: ek mimari katmanı, kod üretimi gere
 | Navigasyon | Navigator.push | Flutter'ın kendi yöntemi |
 | Yerel veritabanı | sqflite + path, düz SQL | DatabaseHelper sınıfı lib/services altında |
 | Uzak sunucu | firebase\_auth, cloud\_firestore | Eklendi (Ahmet Anıl Çay); senkron SyncService ile |
-| Fiş okuma | google\_mlkit\_text\_recognition | Faz 1'de ham metin denemesi eklendi; fiş alanlarını ayrıştırma Faz 2'de |
+| Fiş okuma | google\_mlkit\_text\_recognition | Faz 1'de ham metin denemesi, Faz 2'de alan ayrıştırma ve onay ekranı eklendi |
 | Kamera ve galeri | image\_picker | Faz 1'de fotoğraf çekme/seçme ve önizleme eklendi |
 | Bildirim | flutter\_local\_notifications (+ timezone) | Nöbet hatırlatmaları: sıra sendeyken o gün saat 10:00’da yerel bildirim. Eklendi (Ahmet Anıl Çay) |
 | QR ile davet | qr\_flutter (üretme) + mobile\_scanner (okuma) | Eklendi (Ahmet Anıl Çay); QR metni COTAB:KOD |
@@ -169,7 +169,7 @@ Dokuz maddenin sekizi zorunlu; hepsi yukarıdaki fazlara bağlandı.
 | --- | --- | --- | --- |
 | 1 | Başlık, kapsam, iş planı dokümanı | Proje Başlığı, Kapsam ve İş Planı dokümanı (CoTab) | Hazır |
 | 2 | Yürütücü ve organizasyon şeması | Dokümanın 7. bölümü: şema ve görev tablosu | Hazır |
-| 3 | Public GitHub, herkes katkıcı, kişi başı en az %5 kod | github.com/enescelik00/CoTab; her üye kendi modülünde PR açar | Enes Çelik ve Ahmet Anıl Çay katkı veriyor; Enes Yahya Bodur'un ilk PR'ı bekleniyor |
+| 3 | Public GitHub, herkes katkıcı, kişi başı en az %5 kod | github.com/enescelik00/CoTab; her üye kendi modülünde PR açar | Enes Çelik ve Ahmet Anıl Çay katkı veriyor; Enes Yahya Bodur'un ilk PR'ı (#7) birleşti, fiş okuma PR'ı açılacak |
 | 4 | Haftalık ilerleme raporu ve sırayla sunum | Haftalık rutin bölümündeki şablon | Her hafta |
 | 5 | Halkla ilişkiler sorumlusu ve tanıtım | Ahmet Anıl Çay; blog, YouTube, LinkedIn takvimi | İlk paylaşım ilk tur sunumuyla |
 | 6 | SQLite ve/veya uzak sunucu | İkisi birden: sqflite (SQLite) + Cloud Firestore | Çalışıyor |
