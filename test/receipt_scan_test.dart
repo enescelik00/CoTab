@@ -7,6 +7,13 @@ import 'package:cotab/screens/receipt_camera_screen.dart';
 import 'package:cotab/screens/receipt_preview_screen.dart';
 
 void main() {
+  testWidgets('The camera screen shows photo tips', (tester) async {
+    await tester.pumpWidget(const CoTabApp(home: ReceiptCameraScreen()));
+
+    expect(find.textContaining('For a good photo'), findsOneWidget);
+    expect(find.textContaining('Avoid shadows'), findsOneWidget);
+  });
+
   testWidgets('Camera permission error is shown', (tester) async {
     await tester.pumpWidget(
       CoTabApp(

@@ -297,6 +297,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fişin fotoğrafını çek veya galeriden seçip metnini okumayı dene.';
 
   @override
+  String get receiptPhotoTips =>
+      'İyi bir fotoğraf için:\n• Fişi tek başına düz bir yere koy.\n• Tam üstten ve yakından çek; fiş fotoğrafı doldursun.\n• Gölge ve parlama olmasın.';
+
+  @override
   String get receiptTakePhoto => 'Fotoğraf çek';
 
   @override
@@ -426,6 +430,132 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get offlineShowingSavedData =>
       'Çevrimdışısın — kayıtlı veriler gösteriliyor';
+
+  @override
+  String get receiptReviewTitle => 'Fişi kontrol et';
+
+  @override
+  String get receiptStoreLabel => 'Mağaza';
+
+  @override
+  String get receiptTotalLabel => 'Toplam (₺)';
+
+  @override
+  String receiptVat(String amount) {
+    return 'KDV: $amount';
+  }
+
+  @override
+  String get receiptItemsTitle => 'Ürünler';
+
+  @override
+  String get receiptAddItem => 'Ürün ekle';
+
+  @override
+  String get receiptItemNameRequired => 'Ürün adını yaz.';
+
+  @override
+  String get receiptItemAmountInvalid => 'Geçerli bir tutar yaz.';
+
+  @override
+  String receiptItemsTotal(String itemsTotal, String total) {
+    return 'Ürünler: $itemsTotal · Fiş toplamı: $total';
+  }
+
+  @override
+  String get receiptTotalsMatch =>
+      'Ürünlerin toplamı fiş toplamıyla eşleşiyor.';
+
+  @override
+  String get receiptTotalsMismatch =>
+      'Ürünlerin toplamı fiş toplamıyla eşleşmiyor. Ürünleri veya toplamı düzelt.';
+
+  @override
+  String get receiptTotalNotRead =>
+      'Fişin toplamı okunamadı. Daha iyi sonuç için fişi düz bir yere koyup yakından ve gölgesiz yeniden çekebilir ya da bilgileri kendin girebilirsin.';
+
+  @override
+  String get receiptStoreNotRead =>
+      'Mağaza adı net okunamadı, kendin yazabilirsin.';
+
+  @override
+  String get receiptDateNotRead => 'Tarih okunamadı, bugünün tarihi seçildi.';
+
+  @override
+  String get receiptItemNameNotRead => 'Adı okunamadı';
+
+  @override
+  String get receiptCheckWarning =>
+      'Bazı bilgiler okunamadı. Kırmızı notlu alanları kontrol et.';
+
+  @override
+  String get receiptDiscountLabel => 'İndirim (₺)';
+
+  @override
+  String receiptItemsAfterDiscount(
+    String itemsTotal,
+    String discount,
+    String paid,
+    String total,
+  ) {
+    return 'Ürünler: $itemsTotal − indirim: $discount = $paid · Fiş toplamı: $total';
+  }
+
+  @override
+  String get receiptDiscountNote =>
+      'Bölüştürmede indirim, ürünlere fiyatlarına göre dağıtılır.';
+
+  @override
+  String get receiptCopyTestReport => 'Test raporunu kopyala';
+
+  @override
+  String get receiptTestReportQuestion =>
+      'Bütün alanları fişle karşılaştırdın mı? Rapor, bu ekrandaki değerleri doğru cevap olarak kaydeder.';
+
+  @override
+  String get receiptTestReportUnknown =>
+      'Boş ve kırmızı notlu alanlar doğru cevap değil, bilinmiyor olarak kaydedilir.';
+
+  @override
+  String get receiptTestReportConfirm => 'Kontrol ettim, kopyala';
+
+  @override
+  String get receiptTestReportCopied => 'Test raporu kopyalandı.';
+
+  @override
+  String get receiptItemNameCheck => 'Yanlış okunmuş olabilir, kontrol et';
+
+  @override
+  String get receiptDateOld => 'Bu tarih 30 günden eski. Yılı kontrol et.';
+
+  @override
+  String receiptItemQuantity(int count, String unitPrice) {
+    return '$count × $unitPrice';
+  }
+
+  @override
+  String receiptItemNameWithQuantity(String name, int count) {
+    return '$name ($count adet)';
+  }
+
+  @override
+  String get receiptNoItems =>
+      'Ürün bulunamadı. Ürün ekleyebilir ya da devam edip toplamı eşit bölüşebilirsin.';
+
+  @override
+  String get receiptContinueButton => 'Bölüştürmeye geç';
+
+  @override
+  String get viewReceiptButton => 'Fişi gör';
+
+  @override
+  String get receiptPhotoTitle => 'Fiş';
+
+  @override
+  String get receiptPhotoMissing => 'Fiş fotoğrafı bu telefonda yok.';
+
+  @override
+  String get receiptAttached => 'Fiş fotoğrafı var';
 
   @override
   String get shoppingListTitle => 'Alışveriş listesi';

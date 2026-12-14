@@ -1,0 +1,20 @@
+[
+  {"photo":"test1","receipt":"a101","set":"dev","store":"A101","date":"2026-12-10","total":20800,"vat":222,"items":4,"note":"The year is 2026; OCR reads the faint 6 as 5."},
+  {"photo":"test2","receipt":"a101","set":"dev","store":"A101","date":"2026-12-10","total":20800,"vat":222,"items":4,"note":"The year is 2026; OCR reads the faint 6 as 5."},
+  {"photo":"test3","receipt":"cankurtaran","set":"dev","store":"CANKURTARAN","date":"2026-11-22","total":257500,"vat":23409,"items":10},
+  {"photo":"test4","receipt":"kosem-1","set":"dev","store":"PILAV","date":"2026-11-30","total":54000,"vat":4909,"items":1},
+  {"photo":"test5","receipt":"chef","set":"dev","store":"CHEF","date":"2026-11-13","total":45500,"vat":4136,"items":1},
+  {"photo":"test6","receipt":"tavurma","set":"dev","store":"TAVUR","date":"2026-11-12","total":73000,"vat":6636,"items":1,"note":"The store is TAVURMA; OCR reads the M as N. Another receipt and a label lie above it."},
+  {"photo":"test7","receipt":"profiterol","set":"dev","store":"PROFITEROL","date":"2026-11-13","total":60000,"vat":5455,"items":1},
+  {"photo":"test8","receipt":"profiterol","set":"dev","store":"PROFITEROL","date":"2026-11-13","total":60000,"vat":5455,"items":1},
+  {"photo":"test9","receipt":"profiterol","set":"dev","store":"PROFITEROL","date":"2026-11-13","total":60000,"vat":5455,"items":1},
+  {"photo":"test10","receipt":"profiterol","set":"dev","store":"PROFITEROL","date":"2026-11-13","total":60000,"vat":5455,"items":1},
+  {"photo":"test11","receipt":"mevsim","set":"dev","store":"BALIK","date":"2026-11-27","total":90000,"vat":8182,"items":1},
+  {"photo":"test12","receipt":"mevsim","set":"dev","store":"BALIK","date":"2026-11-27","total":90000,"vat":8182,"items":1},
+  {"photo":"test13","receipt":"mevsim","set":"dev","store":"BALIK","date":"2026-11-27","total":90000,"vat":8182,"items":1},
+  {"photo":"test14","receipt":"komagene","set":"dev","store":"AYSEL","date":"2026-11-15","total":49901,"vat":4537,"items":2},
+  {"photo":"test15","receipt":"komagene","set":"dev","store":"AYSEL","date":"2026-11-15","total":49901,"vat":4537,"items":2},
+  {"photo":"test16","receipt":"erol-usta","set":"dev","store":"EROL USTA PIDE","date":"2026-11-18","total":64000,"vat":5818,"items":1},
+  {"photo":"test17","receipt":"kosem-2","set":"dev","store":"PILAV","date":"2026-11-06","total":62000,"vat":5636,"items":1},
+  {"photo":"test18","receipt":"tarihi-eyup","set":"dev","store":"TARIHI","date":"2026-11-06","total":64000,"vat":5818,"items":1}
+]

@@ -166,6 +166,24 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     }
   }
 
+  // Scans a receipt and adds it as an expense. The receipt screens
+  // return true when the expense was saved.
+  Future<void> _openReceiptScan() async {
+    final added = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ReceiptCameraScreen(
+          group: widget.group,
+          members: _members,
+          currentUserId: AuthService.currentUserId,
+        ),
+      ),
+    );
+    if (added == true) {
+      await _readLocalData();
+    }
+  }
+
   void _openShoppingList() {
     Navigator.push(
       context,
@@ -307,12 +325,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
             tooltip: texts.choresTitle,
           ),
           IconButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ReceiptCameraScreen(),
-              ),
-            ),
+            onPressed: _openReceiptScan,
             icon: const Icon(Icons.document_scanner_outlined),
             tooltip: texts.scanReceiptTitle,
           ),

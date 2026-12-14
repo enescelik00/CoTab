@@ -13,6 +13,14 @@ Entry format:
 
 ---
 
+## 2026-12-14 — Receipt branch brought up to date with main (Enes Yahya Bodur)
+
+- `main` (shopping list, chores, QR invites) is merged into the receipt branch. Both sides' texts are kept: 411 English and 214 Turkish texts, no text lost or changed.
+- `AddExpenseScreen` keeps the receipt parameters and `onSaved` from the shopping list.
+- The group screen keeps the shopping list and chores buttons; the receipt scan button still opens the camera with the group, its members and the signed-in user (`_openReceiptScan`). Without them the check screen hides "Continue to split", so a scanned receipt could not become an expense.
+- Checked with Flutter 3.41.1: `flutter analyze` reports no issues and all 238 tests pass.
+- `docs/Surum_Cikarma.md`: the phone smoke test also checks the receipt flow from a group, the QR invite, the shopping list and a chore reminder.
+
 ## 2026-12-14 — Bought items to expense (Ahmet Anıl Çay)
 
 - Shopping list: "Add as expense" above the bought items opens the expense form in the item split with every bought item that is not an expense yet (prices empty, to be typed in). After saving, the items get the new expense's id (`ShoppingService.linkToExpense`) and show "Bought by … · in expenses", so they are not offered again.
@@ -44,6 +52,63 @@ Entry format:
 - `expense_id` in `shopping_items` is for the next step: turning a bought item into an expense.
 - English and Turkish texts for the new screen.
 - Tests: `ShoppingItem` map round trip and column names, name cleaning, sorting, and the screen (empty list, both sections, everything bought, empty name error, cancel).
+
+## 2026-12-12 — Receipt test reports from the phone and a measure set (Enes Yahya Bodur)
+
+- A test APK (`--dart-define=RECEIPT_TEST=true`) shows "Copy test report" on the receipt check screen. After a confirmation it copies the phone's OCR lines with their positions, what the app read and the values the tester checked. Card, approval, tax and phone numbers are replaced with zeros; the photo is not included. The normal APK does not show the button.
+- Empty fields, fields that still have a red note and the VAT are saved as unknown and are not scored, so a report copied without checking does not count as right.
+- New `tool/add_receipt_report.dart` turns a report into a photo test. The right answers moved from `receipt_photo_test.dart` to `test/fixtures/receipts/photo_answers.json`.
+- Photos are in a dev set (rules are written from them) or a measure set (only scored), so the accuracy on receipts the parser has not seen can be reported. Every third new receipt goes to the measure set; all photos of one receipt stay in one set. The 18 photos so far are all in the dev set.
+- `readReceiptLines` returns the OCR lines with their corners; the photo screen passes them to the check screen.
+- README and the roadmap line of the receipt accuracy task are brought up to date.
+
+## 2026-12-12 — Unreadable item names, quantities and retaking a receipt photo (Enes Yahya Bodur)
+
+- An item name that is only OCR noise ("CtK 3OF") is left empty with "Name could not be read"; a name with some noise or a word between two known words ("ÜLKER CtK 3OF 36", "HAVLC PAKET") is kept with a red "May be misread, check it" note. Units and codes such as "1500G", "4X10" and "CR2032" are not noise. No right name in the test receipts lost its text or got a note.
+- The word list no longer changes "HAVLC" to HAVLU: the receipt says HAVUÇ, and the word is now one letter from both.
+- A read date more than 30 days ago gets a red note to check the year (the A101 receipt is from 2026, but its faint 6 is read as 5). The photo test now expects the real year, so its date score is 14/18 and not 16/18.
+- The number of pieces ("9Adt X *25,00") is kept with the item; the check screen shows "9 × 25,00 ₺" and the item split gets "ÇAY (9 adet)".
+- The camera screen shows photo tips, and when the total could not be read the check screen has a "Retake photo" button.
+- ML Kit Document Scanner was looked at and not added (Android only, downloads a module on first use, its own screen); see `docs/Fis_Okuma_Dogruluk.md`.
+
+## 2026-12-12 — Receipt store names, discounts and clearer warnings after the second phone test (Enes Yahya Bodur)
+
+- Store name: the row above the owner's name ("ASLI KURTULUŞ") is the store, so a receipt photographed under another receipt or label still finds its store (TAVURNA instead of nothing). A second row with the kind of place is added ("EROL USTA PİDE VE GÜVEÇ SALONU"). "TARİHİ" is no longer taken for the date label. Split and misread words are fixed with the word list: "MI VSIM BALIK SOF RAST" → "MEVSİM BALIK SOFRASI", "KOŞEM P|LAL" → "KOŞEM PİLAV", "CANKUR TARAN" → "CANKURTARAN".
+- Dates like "06/11/ 2026", quantity rows like "X 14,50 58 00", prices like "K29,50", VAT rates read as X18, 710 or S10, and an item read as 648,08 when the total 640,00 is confirmed by the VAT are now handled.
+- An e-invoice item keeps its second row ("(800 gr. + 400 gr.)").
+- Discounts are kept apart: items show the printed prices and the check screen shows the discount field, as on the receipt. For the item split the discount is shared out over the items (`shareReceiptDiscount`).
+- The check screen shows a red warning box when something was not read, and the notes under the fields are red until the field is filled in.
+- Fixes from a Codex review: real names such as "GÜVEN MARKET" are not changed, a branch row is not the store, a big difference is not fixed as look-alike digits, and the discount field does not block the equal split when all items are removed.
+- Three new photos (test16-test18) and the phone texts are tests now. On the 18 photos the store is right on 15 (was 10, with 1 wrong) and the date on 16 (was 15).
+
+## 2026-12-11 — Receipt names and empty fields after the phone test (Enes Yahya Bodur)
+
+- A store line that OCR read as noise ("Ngz Rd Hal iteas", "BEY0Gt U PROE ÉTEROL") is no longer shown; the store field stays empty and says the name could not be read. On the 15 real photos the store is right on 10 of 14 and wrong on none (before: 9 right, and the crumpled A101 photos showed noise as the store).
+- Known chains (A101, BİM, ŞOK, MİGROS, …) are found with one wrong letter in the top rows or the web address ("ni01 YENI", "al01.com" → A101). The chain list and a list of common receipt words are in the new `lib/utils/receipt_words.dart`.
+- New `lib/utils/receipt_text.dart` cleans item names: "650 Kampanyal: Cig Kofte" → "%50 Kampanyalı Çiğ Köfte", "HAVLC pAKET" → "HAVLU PAKET", "0ŞET" → "POŞET", and "Yo10" at the end is removed. The label helpers moved there from the parser.
+- Parser fixes found by a Codex review and a noise test with 1,092 damaged receipts: VAT is at most a sixth of the total and can be read from the row above its label; a star read as a digit is fixed in the total and the VAT; GENEL TOPLAM, "TOPLAM KDV DAHİL", İSKONTO and KDV MATRAHI are handled; NUTELLA, KARTON BARDAK, TOPKEK, SAAT PİLİ and SAAT KULESİ are no longer taken for labels; times like "19: 25" and dates like "l5/08/2026" are read; a last price without a name is kept when it matches the total.
+- The review screen says why a field is empty: store name not read, date not read (today is chosen), item name not read.
+- Tests for each rule; the photo test also checks that no wrong store name is shown. `docs/Fis_Okuma_Dogruluk.md` lists the errors of this round, their causes and fixes.
+
+## 2026-12-11 — Receipt reading fixes from 15 real photos (Enes Yahya Bodur)
+
+- 15 real receipt photos (8 receipts, some photographed several times: turned by 90 degrees, tilted, crumpled, far away, blurry) were read with ML Kit on an emulator. On these photos the total was right on 6 of 15 before and on 14 of 15 now; the items add up to the total on 13 of 15 instead of 1.
+- `orderReceiptLines` now takes `OcrLine`s with the four corners of each line and groups rows along the receipt's own direction, so tilted and sideways photos keep each price on the row of its name.
+- `parseReceiptText`: OCR-damaged labels are found (TOFLAM, TOPL AM, TOPKDU, KREDT); items are read between the last header row and the first summary row; a name and its price read as two rows are joined; "Adt" and e-invoice "1 Adet x" rows are quantity rows; misread VAT rates (K10, Z10, *10) are removed from names; "900, 00" and "*S4,55" are read; a star read as a digit (`458,00` for `*58,00`) and a single item with a misread kuruş part are fixed with the total; an e-invoice discount is shared out over the items; dates like `20 26`, `15.112026`, `2)25` are read and the time is taken from the row below; the tax office, label rows and bank names are not used as the store.
+- The review screen asks to take the photo again (flat, closer, without shadows) when the total could not be read.
+- New `tool/receipt_ocr_dump.dart` (development only) saves the OCR lines of photos with their positions; the 15 photos are in `test/fixtures/receipts/ocr/` with card numbers and approval codes replaced by zeros, and `receipt_photo_test.dart` checks them.
+- Tests for every new rule; `docs/Fis_Okuma_Dogruluk.md` lists each error, its cause and its fix.
+
+## 2026-12-11 — Receipt parsing, review screen and receipt to expense (Enes Yahya Bodur)
+
+- `lib/utils/receipt_parser.dart`: `parseReceiptText` reads the store name, date (and time), TOPLAM, TOPKDV and the product lines from the raw OCR text of Turkish market receipts; `parseReceiptAmount` reads amounts like `*1.234,56` into kuruş. It never throws; missing fields stay empty. Discount lines are skipped.
+- New receipt review screen (`ReceiptReviewScreen`): photo thumbnail, editable store name, date, total and items (edit, delete, add), VAT shown, and a check row that turns red when the items do not add up to the total. "Continue to split" opens the expense form in the item split with the items, title, amount, date and receipt photo filled in (equal split when there are no items).
+- The preview screen opens the review after reading the text; the raw text stays in a folded section so it can be copied for accuracy tests. After saving, the receipt screens close back to the group screen, which reloads.
+- `AddExpenseScreen` takes optional `initialTitle`, `initialAmount`, `initialDate` and `receiptPath`; `ExpenseService.addExpense` saves `receiptPath`. Expenses with a receipt show a small receipt icon, and the edit form has "View receipt" when the photo is on this phone (`ReceiptPhotoScreen`).
+- Fixes after the first real receipt (a fuel receipt) on a phone: quantity rows with a decimal amount and a unit (`10,000 LT x 41,00`, `1,250 KG X 80,00`) are no longer read as items; a plain `KDV` line is read as the VAT when there is no TOPKDV (one line per rate is added up); the store name is only searched above the date and receipt number, so a receipt with its top cut off gives an empty store field instead of a wrong one; the review screen shows the date with the year.
+- English and Turkish texts for the new screens.
+- Tests: parser unit tests, 8 sample receipts in `test/fixtures/receipts/` checked by `receipt_fixtures_test.dart` (prints the accuracy per field), and widget tests for the review flow.
+- Docs: `docs/Fis_Okuma_Dogruluk.md` (measuring OCR accuracy with 20+ real receipts), `docs/Kullanici_Testi.md` (3–5 person user test plan), `docs/Surum_Cikarma.md` (stable APK, version number and tag).
 
 ## 2026-11-28 — Item split (Enes Çelik)
 

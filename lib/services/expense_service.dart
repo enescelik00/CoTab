@@ -19,7 +19,9 @@ import 'sync_service.dart';
 //   expense_items row per item and one share row per item and person.
 // For an item split, pass the items and an empty shares map.
 class ExpenseService {
-  // Saves a new expense with its shares or items.
+  // Saves a new expense with its shares or items. receiptPath is the
+  // receipt photo on this phone when the expense comes from a scanned
+  // receipt.
   static Future<Expense> addExpense({
     required String groupId,
     required String title,
@@ -30,6 +32,7 @@ class ExpenseService {
     required String splitType,
     required Map<String, int> shares,
     List<ItemSplit> items = const [],
+    String? receiptPath,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -42,6 +45,7 @@ class ExpenseService {
       category: category,
       expenseDate: expenseDate,
       splitType: splitType,
+      receiptPath: receiptPath,
       updatedAt: now,
     );
     await _saveExpense(expense, shares, items);

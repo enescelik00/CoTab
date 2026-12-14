@@ -391,6 +391,10 @@
   },
   "scanReceiptTitle": "Scan receipt",
   "receiptCameraHint": "Photograph a receipt or choose a photo to try reading its text.",
+  "receiptPhotoTips": "For a good photo:\n• Put the receipt flat on a table, alone.\n• Take it from above and close, so the receipt fills the photo.\n• Avoid shadows and shine.",
+  "@receiptPhotoTips": {
+    "description": "Tips on the receipt camera screen, one per line."
+  },
   "receiptTakePhoto": "Take photo",
   "receiptChooseFromGallery": "Choose from gallery",
   "receiptChooseAnother": "Choose another photo",
@@ -514,6 +518,185 @@
   "offlineShowingSavedData": "You're offline — showing saved data",
   "@offlineShowingSavedData": {
     "description": "Shown above the group list when the server could not be reached."
+  },
+  "receiptReviewTitle": "Check receipt",
+  "@receiptReviewTitle": {
+    "description": "Title of the screen where the user checks what was read from a receipt."
+  },
+  "receiptStoreLabel": "Store",
+  "@receiptStoreLabel": {
+    "description": "Label of the store name field; it becomes the expense title."
+  },
+  "receiptTotalLabel": "Total (₺)",
+  "@receiptTotalLabel": {
+    "description": "Label of the receipt total field."
+  },
+  "receiptVat": "VAT: {amount}",
+  "@receiptVat": {
+    "description": "The VAT read from the receipt. The amount is formatted money.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptItemsTitle": "Items",
+  "@receiptItemsTitle": {
+    "description": "Title above the item list on the receipt check screen."
+  },
+  "receiptAddItem": "Add item",
+  "@receiptAddItem": {
+    "description": "Button that adds an item on the receipt check screen."
+  },
+  "receiptItemNameRequired": "Enter a name.",
+  "@receiptItemNameRequired": {
+    "description": "Error under an item name field that is empty."
+  },
+  "receiptItemAmountInvalid": "Enter a valid amount.",
+  "@receiptItemAmountInvalid": {
+    "description": "Error under an item amount field that is empty, zero or not a valid amount."
+  },
+  "receiptItemsTotal": "Items: {itemsTotal} · Receipt total: {total}",
+  "@receiptItemsTotal": {
+    "description": "The sum of the items and the receipt total. Both are formatted money.",
+    "placeholders": {
+      "itemsTotal": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTotalsMatch": "The items match the receipt total.",
+  "@receiptTotalsMatch": {
+    "description": "Shown when the items add up to the receipt total."
+  },
+  "receiptTotalsMismatch": "The items do not add up to the receipt total. Fix the items or the total.",
+  "@receiptTotalsMismatch": {
+    "description": "Shown when the items do not add up to the receipt total."
+  },
+  "receiptTotalNotRead": "The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.",
+  "@receiptTotalNotRead": {
+    "description": "Shown on the receipt check screen when no total was found."
+  },
+  "receiptStoreNotRead": "The store name could not be read clearly. You can type it.",
+  "@receiptStoreNotRead": {
+    "description": "Shown under the store field when no readable store name was found on the receipt."
+  },
+  "receiptDateNotRead": "The date could not be read, so today is chosen.",
+  "@receiptDateNotRead": {
+    "description": "Shown under the date field when no usable date was found on the receipt."
+  },
+  "receiptItemNameNotRead": "Name could not be read",
+  "@receiptItemNameNotRead": {
+    "description": "Shown under an item name field when only the price of the item was read."
+  },
+  "receiptCheckWarning": "Some details could not be read. Check the fields with a red note.",
+  "@receiptCheckWarning": {
+    "description": "Warning at the top of the receipt check screen when the store, the date or an item name was not read."
+  },
+  "receiptDiscountLabel": "Discount (₺)",
+  "@receiptDiscountLabel": {
+    "description": "Label of the discount field on the receipt check screen."
+  },
+  "receiptItemsAfterDiscount": "Items: {itemsTotal} − discount: {discount} = {paid} · Receipt total: {total}",
+  "@receiptItemsAfterDiscount": {
+    "description": "The sum of the items, the discount, what is left and the receipt total. All are formatted money.",
+    "placeholders": {
+      "itemsTotal": {
+        "type": "String"
+      },
+      "discount": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDiscountNote": "For the item split, the discount is shared out over the items by their prices.",
+  "@receiptDiscountNote": {
+    "description": "Shown under the discount field on the receipt check screen."
+  },
+  "receiptCopyTestReport": "Copy test report",
+  "@receiptCopyTestReport": {
+    "description": "Button on the receipt check screen of a test APK. Copies the OCR lines and the checked values, which become a test."
+  },
+  "receiptTestReportQuestion": "Did you compare every field with the receipt? The report saves the values on this screen as the right answers.",
+  "@receiptTestReportQuestion": {
+    "description": "Asked before the test report is copied."
+  },
+  "receiptTestReportUnknown": "Empty fields and fields with a red note are saved as unknown, not as right answers.",
+  "@receiptTestReportUnknown": {
+    "description": "Added to the test report question when some fields are empty or have a red note."
+  },
+  "receiptTestReportConfirm": "Checked, copy",
+  "@receiptTestReportConfirm": {
+    "description": "Button that copies the test report."
+  },
+  "receiptTestReportCopied": "Test report copied.",
+  "@receiptTestReportCopied": {
+    "description": "Shown after the test report was copied."
+  },
+  "receiptItemNameCheck": "May be misread, check it",
+  "@receiptItemNameCheck": {
+    "description": "Red note under an item name that OCR may have read wrong."
+  },
+  "receiptDateOld": "This date is more than 30 days ago. Check the year.",
+  "@receiptDateOld": {
+    "description": "Red note under a read date that is more than 30 days ago."
+  },
+  "receiptItemQuantity": "{count} × {unitPrice}",
+  "@receiptItemQuantity": {
+    "description": "Under an item amount: how many were bought and the price of one. unitPrice is formatted money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unitPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptItemNameWithQuantity": "{name} ({count} pcs)",
+  "@receiptItemNameWithQuantity": {
+    "description": "An item name with how many were bought, used in the item split.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptNoItems": "No items were found. You can add them, or continue and split the total equally.",
+  "@receiptNoItems": {
+    "description": "Shown on the receipt check screen when the item list is empty."
+  },
+  "receiptContinueButton": "Continue to split",
+  "@receiptContinueButton": {
+    "description": "Main button of the receipt check screen; opens the expense form."
+  },
+  "viewReceiptButton": "View receipt",
+  "@viewReceiptButton": {
+    "description": "Button in the expense form that shows the receipt photo."
+  },
+  "receiptPhotoTitle": "Receipt",
+  "@receiptPhotoTitle": {
+    "description": "Title of the screen that shows a saved receipt photo."
+  },
+  "receiptPhotoMissing": "The receipt photo is not on this phone.",
+  "@receiptPhotoMissing": {
+    "description": "Shown when the saved receipt photo cannot be opened."
+  },
+  "receiptAttached": "Has a receipt photo",
+  "@receiptAttached": {
+    "description": "Screen reader label of the small receipt icon in the expense list."
   },
   "shoppingListTitle": "Shopping list",
   "@shoppingListTitle": {

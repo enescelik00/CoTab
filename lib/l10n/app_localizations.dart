@@ -632,6 +632,12 @@ abstract class AppLocalizations {
   /// **'Photograph a receipt or choose a photo to try reading its text.'**
   String get receiptCameraHint;
 
+  /// Tips on the receipt camera screen, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'For a good photo:\n• Put the receipt flat on a table, alone.\n• Take it from above and close, so the receipt fills the photo.\n• Avoid shadows and shine.'**
+  String get receiptPhotoTips;
+
   /// No description provided for @receiptTakePhoto.
   ///
   /// In en, this message translates to:
@@ -865,6 +871,215 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re offline — showing saved data'**
   String get offlineShowingSavedData;
+
+  /// Title of the screen where the user checks what was read from a receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Check receipt'**
+  String get receiptReviewTitle;
+
+  /// Label of the store name field; it becomes the expense title.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get receiptStoreLabel;
+
+  /// Label of the receipt total field.
+  ///
+  /// In en, this message translates to:
+  /// **'Total (₺)'**
+  String get receiptTotalLabel;
+
+  /// The VAT read from the receipt. The amount is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT: {amount}'**
+  String receiptVat(String amount);
+
+  /// Title above the item list on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get receiptItemsTitle;
+
+  /// Button that adds an item on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get receiptAddItem;
+
+  /// Error under an item name field that is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get receiptItemNameRequired;
+
+  /// Error under an item amount field that is empty, zero or not a valid amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount.'**
+  String get receiptItemAmountInvalid;
+
+  /// The sum of the items and the receipt total. Both are formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'Items: {itemsTotal} · Receipt total: {total}'**
+  String receiptItemsTotal(String itemsTotal, String total);
+
+  /// Shown when the items add up to the receipt total.
+  ///
+  /// In en, this message translates to:
+  /// **'The items match the receipt total.'**
+  String get receiptTotalsMatch;
+
+  /// Shown when the items do not add up to the receipt total.
+  ///
+  /// In en, this message translates to:
+  /// **'The items do not add up to the receipt total. Fix the items or the total.'**
+  String get receiptTotalsMismatch;
+
+  /// Shown on the receipt check screen when no total was found.
+  ///
+  /// In en, this message translates to:
+  /// **'The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.'**
+  String get receiptTotalNotRead;
+
+  /// Shown under the store field when no readable store name was found on the receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'The store name could not be read clearly. You can type it.'**
+  String get receiptStoreNotRead;
+
+  /// Shown under the date field when no usable date was found on the receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'The date could not be read, so today is chosen.'**
+  String get receiptDateNotRead;
+
+  /// Shown under an item name field when only the price of the item was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Name could not be read'**
+  String get receiptItemNameNotRead;
+
+  /// Warning at the top of the receipt check screen when the store, the date or an item name was not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details could not be read. Check the fields with a red note.'**
+  String get receiptCheckWarning;
+
+  /// Label of the discount field on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (₺)'**
+  String get receiptDiscountLabel;
+
+  /// The sum of the items, the discount, what is left and the receipt total. All are formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'Items: {itemsTotal} − discount: {discount} = {paid} · Receipt total: {total}'**
+  String receiptItemsAfterDiscount(
+    String itemsTotal,
+    String discount,
+    String paid,
+    String total,
+  );
+
+  /// Shown under the discount field on the receipt check screen.
+  ///
+  /// In en, this message translates to:
+  /// **'For the item split, the discount is shared out over the items by their prices.'**
+  String get receiptDiscountNote;
+
+  /// Button on the receipt check screen of a test APK. Copies the OCR lines and the checked values, which become a test.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy test report'**
+  String get receiptCopyTestReport;
+
+  /// Asked before the test report is copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you compare every field with the receipt? The report saves the values on this screen as the right answers.'**
+  String get receiptTestReportQuestion;
+
+  /// Added to the test report question when some fields are empty or have a red note.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty fields and fields with a red note are saved as unknown, not as right answers.'**
+  String get receiptTestReportUnknown;
+
+  /// Button that copies the test report.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked, copy'**
+  String get receiptTestReportConfirm;
+
+  /// Shown after the test report was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Test report copied.'**
+  String get receiptTestReportCopied;
+
+  /// Red note under an item name that OCR may have read wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'May be misread, check it'**
+  String get receiptItemNameCheck;
+
+  /// Red note under a read date that is more than 30 days ago.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is more than 30 days ago. Check the year.'**
+  String get receiptDateOld;
+
+  /// Under an item amount: how many were bought and the price of one. unitPrice is formatted money.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {unitPrice}'**
+  String receiptItemQuantity(int count, String unitPrice);
+
+  /// An item name with how many were bought, used in the item split.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({count} pcs)'**
+  String receiptItemNameWithQuantity(String name, int count);
+
+  /// Shown on the receipt check screen when the item list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items were found. You can add them, or continue and split the total equally.'**
+  String get receiptNoItems;
+
+  /// Main button of the receipt check screen; opens the expense form.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to split'**
+  String get receiptContinueButton;
+
+  /// Button in the expense form that shows the receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt'**
+  String get viewReceiptButton;
+
+  /// Title of the screen that shows a saved receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptPhotoTitle;
+
+  /// Shown when the saved receipt photo cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt photo is not on this phone.'**
+  String get receiptPhotoMissing;
+
+  /// Screen reader label of the small receipt icon in the expense list.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a receipt photo'**
+  String get receiptAttached;
 
   /// Title of the shared shopping list screen and tooltip of its button on the group screen.
   ///

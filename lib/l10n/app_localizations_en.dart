@@ -295,6 +295,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Photograph a receipt or choose a photo to try reading its text.';
 
   @override
+  String get receiptPhotoTips =>
+      'For a good photo:\n• Put the receipt flat on a table, alone.\n• Take it from above and close, so the receipt fills the photo.\n• Avoid shadows and shine.';
+
+  @override
   String get receiptTakePhoto => 'Take photo';
 
   @override
@@ -423,6 +427,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineShowingSavedData => 'You\'re offline — showing saved data';
+
+  @override
+  String get receiptReviewTitle => 'Check receipt';
+
+  @override
+  String get receiptStoreLabel => 'Store';
+
+  @override
+  String get receiptTotalLabel => 'Total (₺)';
+
+  @override
+  String receiptVat(String amount) {
+    return 'VAT: $amount';
+  }
+
+  @override
+  String get receiptItemsTitle => 'Items';
+
+  @override
+  String get receiptAddItem => 'Add item';
+
+  @override
+  String get receiptItemNameRequired => 'Enter a name.';
+
+  @override
+  String get receiptItemAmountInvalid => 'Enter a valid amount.';
+
+  @override
+  String receiptItemsTotal(String itemsTotal, String total) {
+    return 'Items: $itemsTotal · Receipt total: $total';
+  }
+
+  @override
+  String get receiptTotalsMatch => 'The items match the receipt total.';
+
+  @override
+  String get receiptTotalsMismatch =>
+      'The items do not add up to the receipt total. Fix the items or the total.';
+
+  @override
+  String get receiptTotalNotRead =>
+      'The total could not be read. For a better result, put the receipt on a flat surface and take the photo again closer and without shadows, or enter the details yourself.';
+
+  @override
+  String get receiptStoreNotRead =>
+      'The store name could not be read clearly. You can type it.';
+
+  @override
+  String get receiptDateNotRead =>
+      'The date could not be read, so today is chosen.';
+
+  @override
+  String get receiptItemNameNotRead => 'Name could not be read';
+
+  @override
+  String get receiptCheckWarning =>
+      'Some details could not be read. Check the fields with a red note.';
+
+  @override
+  String get receiptDiscountLabel => 'Discount (₺)';
+
+  @override
+  String receiptItemsAfterDiscount(
+    String itemsTotal,
+    String discount,
+    String paid,
+    String total,
+  ) {
+    return 'Items: $itemsTotal − discount: $discount = $paid · Receipt total: $total';
+  }
+
+  @override
+  String get receiptDiscountNote =>
+      'For the item split, the discount is shared out over the items by their prices.';
+
+  @override
+  String get receiptCopyTestReport => 'Copy test report';
+
+  @override
+  String get receiptTestReportQuestion =>
+      'Did you compare every field with the receipt? The report saves the values on this screen as the right answers.';
+
+  @override
+  String get receiptTestReportUnknown =>
+      'Empty fields and fields with a red note are saved as unknown, not as right answers.';
+
+  @override
+  String get receiptTestReportConfirm => 'Checked, copy';
+
+  @override
+  String get receiptTestReportCopied => 'Test report copied.';
+
+  @override
+  String get receiptItemNameCheck => 'May be misread, check it';
+
+  @override
+  String get receiptDateOld =>
+      'This date is more than 30 days ago. Check the year.';
+
+  @override
+  String receiptItemQuantity(int count, String unitPrice) {
+    return '$count × $unitPrice';
+  }
+
+  @override
+  String receiptItemNameWithQuantity(String name, int count) {
+    return '$name ($count pcs)';
+  }
+
+  @override
+  String get receiptNoItems =>
+      'No items were found. You can add them, or continue and split the total equally.';
+
+  @override
+  String get receiptContinueButton => 'Continue to split';
+
+  @override
+  String get viewReceiptButton => 'View receipt';
+
+  @override
+  String get receiptPhotoTitle => 'Receipt';
+
+  @override
+  String get receiptPhotoMissing => 'The receipt photo is not on this phone.';
+
+  @override
+  String get receiptAttached => 'Has a receipt photo';
 
   @override
   String get shoppingListTitle => 'Shopping list';
