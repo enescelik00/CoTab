@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../services/group_service.dart';
 import '../utils/invite_code.dart';
+import 'scan_invite_screen.dart';
 
 // Asks for an invite code and joins that group.
 // On success it closes and returns the Group to the home screen.
@@ -82,6 +83,20 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
     }
   }
 
+  // Reads the code from a group's QR code, puts it into the field and
+  // joins right away.
+  Future<void> _scanQrCode() async {
+    final code = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (context) => const ScanInviteScreen()),
+    );
+    if (code == null || !mounted) {
+      return;
+    }
+    _codeController.text = code;
+    await _joinGroup();
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context)!;
@@ -106,9 +121,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                 // Shows the code in capital letters while the user types.
                 inputFormatters: [
                   TextInputFormatter.withFunction((oldValue, newValue) {
-                    return newValue.copyWith(
-                      text: newValue.text.toUpperCase(),
-                    );
+                    return newValue.copyWith(text: newValue.text.toUpperCase());
                   }),
                 ],
                 validator: (value) => _validateCode(texts, value),
@@ -123,6 +136,12 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(texts.joinGroupButton),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _isLoading ? null : _scanQrCode,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(texts.scanInviteButton),
               ),
             ],
           ),

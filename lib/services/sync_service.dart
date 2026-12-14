@@ -37,6 +37,9 @@ class SyncService {
     'expense_items',
     'expense_shares',
     'settlements',
+    'shopping_items',
+    'chores',
+    'chore_assignments',
   ];
 
   // Asks the server directly instead of the Firestore cache. Without

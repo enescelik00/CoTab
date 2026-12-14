@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/group.dart';
 import '../services/auth_service.dart';
+import '../services/chore_service.dart';
 import '../services/group_service.dart';
 import '../services/sync_service.dart';
 import '../services/theme_service.dart';
@@ -84,6 +85,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         setState(() {
           _isOffline = !reachedServer;
         });
+        // The chores may have changed on another phone, so the chore
+        // reminders are planned again.
+        await ChoreService.refreshReminders(context);
       }
     }
     await _loadGroups();
