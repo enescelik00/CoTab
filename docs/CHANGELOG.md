@@ -13,6 +13,38 @@ Entry format:
 
 ---
 
+## 2026-12-14 — Bought items to expense (Ahmet Anıl Çay)
+
+- Shopping list: "Add as expense" above the bought items opens the expense form in the item split with every bought item that is not an expense yet (prices empty, to be typed in). After saving, the items get the new expense's id (`ShoppingService.linkToExpense`) and show "Bought by … · in expenses", so they are not offered again.
+- `AddExpenseScreen` takes an optional `onSaved(expense)`, called for a new expense before the screen closes. Items with amount 0 start with an empty price field.
+- Tests: the button only for bought items that are not an expense yet, and the form opening with the right items.
+
+## 2026-12-14 — QR invites (Ahmet Anıl Çay)
+
+- Group screen: a QR button next to the invite code shows the code as a QR code (`InviteQrDialog`). The QR text is `COTAB:K7M2QX`, so other QR codes are not taken for an invite. It is always dark green on white (`qrCodeColor`, `qrBackgroundColor` in `app_theme.dart`), because many cameras cannot read a light code on a dark background.
+- Join screen: "Scan QR code" opens the camera (`ScanInviteScreen`, mobile_scanner), fills in the code and joins. A QR code that is not a CoTab invite shows a short message; if the camera cannot be opened the screen says so and the code can still be typed.
+- New packages: `qr_flutter`, `mobile_scanner` (both in the roadmap). `inviteCodeToQrText` and `inviteCodeFromQrText` in `invite_code.dart`, with tests.
+
+## 2026-12-14 — Chore schedule and reminders (Ahmet Anıl Çay)
+
+- New chore screen (`ChoresScreen`), opened with the broom icon on the group screen: every chore with how often it repeats, whose turn it is now ("Now: You") with a "Done" button (and "Undo"), and who is next from which day. Press and hold to delete. Pull to refresh.
+- Add chore (`AddChoreScreen`): name, repeats every day / 2 days / 3 days / week / 2 weeks, and who takes turns. The order is the order in which people are ticked (numbers 1, 2, 3 show it); everybody is ticked at first. The chore starts today with number 1.
+- Rotation (`lib/utils/chore_rotation.dart`): turn k starts `start + k × every_days` days and belongs to `member_order[k % n]`. Days are counted in UTC calendar days, so summer time never shifts a turn. Nothing has to be generated ahead; a `chore_assignments` row (id `choreId_turn`) is saved only when a turn is ticked off, so both phones use the same id.
+- Reminders (`NotificationService`, flutter_local_notifications): a local notification at 10:00 on the first day of each of my turns, for the next turns of all my chores (at most 30), skipping done turns. They are planned again after a sync on the home screen and after every change on the chore screen. The app asks for notification permission when the chore screen is opened. Inexact alarms are used, so no extra "exact alarm" permission is needed.
+- Android: core library desugaring (required by flutter_local_notifications), `RECEIVE_BOOT_COMPLETED` and the plugin's two receivers in `AndroidManifest.xml`, so reminders survive a restart.
+- New packages: `flutter_local_notifications` and `timezone` (the plugin needs a time zone date; the time is passed in UTC). `chores` and `chore_assignments` are now in `SyncService.groupTables`.
+- English and Turkish texts. Tests: the two models, rotation (daily, weekly, before the start, summer time, no people), reminders (only my turns, after 10:00, done turns, the limit) and both screens.
+
+## 2026-12-14 — Shared shopping list (Ahmet Anıl Çay)
+
+- Database version 5: new tables `shopping_items`, `chores` and `chore_assignments`. Old databases get them through `onUpgrade`. The chore tables are added in the same version as the shopping list, so the chore schedule does not need another one.
+- New `ShoppingItem` model and `ShoppingService` (`lib/services/shopping_service.dart`): add an item, tick it off or put it back (`bought_by`, `bought_at`), and soft-delete it, all with `SyncService.saveRow`, so it works offline. `shopping_items` is in `SyncService.groupTables`.
+- Real-time: while the shopping list is open, `ShoppingService.listenToGroup` listens to the group's items in Firestore and saves the changes of the other members to SQLite ("newer wins"), so a new or bought item shows up without refreshing.
+- New screen `ShoppingListScreen`, opened with the cart icon on the group screen: "To buy" (oldest first, "Added by Ali") and "Bought" (crossed out, "Bought by Ayşe"). Tap to tick off, press and hold to delete, pull to refresh, "Add item" button with a dialog. New widgets `ShoppingItemTile` and `AddShoppingItemDialog`, helpers in `lib/utils/shopping_list.dart`.
+- `expense_id` in `shopping_items` is for the next step: turning a bought item into an expense.
+- English and Turkish texts for the new screen.
+- Tests: `ShoppingItem` map round trip and column names, name cleaning, sorting, and the screen (empty list, both sections, everything bought, empty name error, cancel).
+
 ## 2026-12-12 — Receipt test reports from the phone and a measure set (Enes Yahya Bodur)
 
 - A test APK (`--dart-define=RECEIPT_TEST=true`) shows "Copy test report" on the receipt check screen. After a confirmation it copies the phone's OCR lines with their positions, what the app read and the values the tester checked. Card, approval, tax and phone numbers are replaced with zeros; the photo is not included. The normal APK does not show the button.

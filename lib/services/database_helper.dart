@@ -3,7 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static const String _databaseName = 'cotab.db';
-  static const int _databaseVersion = 4;
+  static const int _databaseVersion = 5;
 
   static Database? _database;
 
@@ -57,6 +57,7 @@ class DatabaseHelper {
     await _createVersion2Tables(db);
     await _createVersion3Tables(db);
     await _createVersion4Tables(db);
+    await _createVersion5Tables(db);
   }
 
   // Runs when the app finds a database file from an older app version.
@@ -75,7 +76,10 @@ class DatabaseHelper {
     if (oldVersion < 4) {
       await _createVersion4Tables(db);
     }
-    // Next version goes here: if (oldVersion < 5) { ... }
+    if (oldVersion < 5) {
+      await _createVersion5Tables(db);
+    }
+    // Next version goes here: if (oldVersion < 6) { ... }
   }
 
   // Added in version 2: group_members and sync_queue.
@@ -185,6 +189,62 @@ class DatabaseHelper {
       CREATE TABLE settings (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      )
+    ''');
+  }
+
+  // Added in version 5: the shared shopping list and the chore schedule.
+  // All three tables have group_id, so SyncService can download them per
+  // group. Booleans are INTEGER 0 or 1 (SQLite has no bool type).
+  static Future<void> _createVersion5Tables(Database db) async {
+    // One thing the house needs to buy, e.g. "Milk 2L".
+    // bought_by and bought_at are set when someone ticks it off.
+    // expense_id is set when the bought item was added as an expense.
+    await db.execute('''
+      CREATE TABLE shopping_items (
+        id TEXT PRIMARY KEY,
+        group_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        added_by TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        is_bought INTEGER NOT NULL DEFAULT 0,
+        bought_by TEXT,
+        bought_at INTEGER,
+        expense_id TEXT,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      )
+    ''');
+
+    // A duty that goes round the members, e.g. "Take out the trash".
+    // every_days is how often it repeats (1 = every day, 7 = every week).
+    // member_order is the user ids in rotation order, joined by commas.
+    // The chore screens come in a later pull request.
+    await db.execute('''
+      CREATE TABLE chores (
+        id TEXT PRIMARY KEY,
+        group_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        every_days INTEGER NOT NULL,
+        member_order TEXT NOT NULL,
+        start_date INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      )
+    ''');
+
+    // Whose turn a chore is on one day, and whether it was done.
+    await db.execute('''
+      CREATE TABLE chore_assignments (
+        id TEXT PRIMARY KEY,
+        group_id TEXT NOT NULL,
+        chore_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        due_date INTEGER NOT NULL,
+        is_done INTEGER NOT NULL DEFAULT 0,
+        done_at INTEGER,
         updated_at INTEGER NOT NULL,
         deleted_at INTEGER
       )

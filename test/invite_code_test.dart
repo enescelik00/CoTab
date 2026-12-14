@@ -29,4 +29,18 @@ void main() {
   test('normalizeInviteCode removes spaces and makes it uppercase', () {
     expect(normalizeInviteCode('  k7m2qx '), 'K7M2QX');
   });
+
+  test('QR text round trip gives the same code', () {
+    expect(inviteCodeToQrText('K7M2QX'), 'COTAB:K7M2QX');
+    expect(inviteCodeFromQrText('COTAB:K7M2QX'), 'K7M2QX');
+    expect(inviteCodeFromQrText(' cotab:k7m2qx '), 'K7M2QX');
+  });
+
+  test('QR codes that are not CoTab invites are ignored', () {
+    expect(inviteCodeFromQrText('K7M2QX'), isNull);
+    expect(inviteCodeFromQrText('https://example.com'), isNull);
+    expect(inviteCodeFromQrText('COTAB:K7M2'), isNull);
+    // 0 and O are not in the alphabet.
+    expect(inviteCodeFromQrText('COTAB:K0M2QX'), isNull);
+  });
 }

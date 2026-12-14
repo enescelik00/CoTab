@@ -1080,6 +1080,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Has a receipt photo'**
   String get receiptAttached;
+
+  /// Title of the shared shopping list screen and tooltip of its button on the group screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list'**
+  String get shoppingListTitle;
+
+  /// Button and dialog title for adding an item to the shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addShoppingItemButton;
+
+  /// Label of the name field when adding a shopping list item, e.g. 'Milk 2L'.
+  ///
+  /// In en, this message translates to:
+  /// **'What do we need?'**
+  String get shoppingItemNameLabel;
+
+  /// Error when the shopping list item name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter what to buy.'**
+  String get shoppingItemNameEmpty;
+
+  /// Shown when the shopping list has no items.
+  ///
+  /// In en, this message translates to:
+  /// **'The list is empty. Add what the house needs.'**
+  String get shoppingListEmpty;
+
+  /// Small hint above the shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to tick off, press and hold to delete.'**
+  String get shoppingListHint;
+
+  /// Title above the items that still have to be bought.
+  ///
+  /// In en, this message translates to:
+  /// **'To buy'**
+  String get shoppingToBuyTitle;
+
+  /// Title above the items that were bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get shoppingBoughtTitle;
+
+  /// Shown when every item on the shopping list is bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is bought.'**
+  String get shoppingAllBought;
+
+  /// Grey line under an item that still has to be bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by {name}'**
+  String shoppingAddedBy(String name);
+
+  /// Grey line under a bought item.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought by {name}'**
+  String shoppingBoughtBy(String name);
+
+  /// Title of the dialog that confirms deleting a shopping list item.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete item?'**
+  String get deleteShoppingItemTitle;
+
+  /// Text of the dialog that confirms deleting a shopping list item.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed from the list for everyone in the group.'**
+  String deleteShoppingItemMessage(String name);
+
+  /// Shown after a shopping list item was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Item deleted'**
+  String get shoppingItemDeleted;
+
+  /// Button above the bought items that opens the expense form with them.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as expense'**
+  String get shoppingAddAsExpense;
+
+  /// Added after 'Bought by …' when the item was already added as an expense.
+  ///
+  /// In en, this message translates to:
+  /// **'in expenses'**
+  String get shoppingInExpenses;
+
+  /// Shown after the bought items were saved as an expense.
+  ///
+  /// In en, this message translates to:
+  /// **'The bought items were added as an expense.'**
+  String get shoppingExpenseSaved;
+
+  /// Title of the chore schedule screen and tooltip of its button on the group screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chores'**
+  String get choresTitle;
+
+  /// Button and screen title for adding a chore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add chore'**
+  String get addChoreTitle;
+
+  /// Shown when the group has no chores.
+  ///
+  /// In en, this message translates to:
+  /// **'No chores yet. Add one, e.g. \"Take out the trash\", and take turns.'**
+  String get choresEmpty;
+
+  /// Small hint above the chore list.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold a chore to delete it.'**
+  String get choresHint;
+
+  /// How often a chore repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get choreEveryDay;
+
+  /// How often a chore repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get choreEveryWeek;
+
+  /// How often a chore repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks'**
+  String get choreEveryTwoWeeks;
+
+  /// How often a chore repeats, e.g. 'Every 3 days'.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days} days'**
+  String choreEveryNDays(int days);
+
+  /// Whose turn a chore is now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {name}'**
+  String choreNowTurn(String name);
+
+  /// Whose turn a chore is next and when it starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}, from {date}'**
+  String choreNextTurn(String name, String date);
+
+  /// Shown instead of the signed-in user's name in the chore schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get choreYou;
+
+  /// Button that marks the current turn of a chore as done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get choreDoneButton;
+
+  /// Button that marks a done turn as not done again.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get choreUndoButton;
+
+  /// Shown after a chore turn was marked as done.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice! Marked as done.'**
+  String get choreMarkedDone;
+
+  /// Label of the chore name field, e.g. 'Take out the trash'.
+  ///
+  /// In en, this message translates to:
+  /// **'Chore'**
+  String get choreNameLabel;
+
+  /// Error when the chore name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name for the chore.'**
+  String get choreErrorName;
+
+  /// Label of the field that chooses how often a chore repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get choreFrequencyLabel;
+
+  /// Title above the members in the add chore form.
+  ///
+  /// In en, this message translates to:
+  /// **'Who takes turns?'**
+  String get choreWhoTitle;
+
+  /// Hint under 'Who takes turns?'.
+  ///
+  /// In en, this message translates to:
+  /// **'The turns go in the order you tick the people. It starts today with number 1.'**
+  String get choreWhoHint;
+
+  /// Error when nobody is ticked in the add chore form.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least one person.'**
+  String get choreErrorNoMembers;
+
+  /// Title of the dialog that confirms deleting a chore.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chore?'**
+  String get deleteChoreTitle;
+
+  /// Text of the dialog that confirms deleting a chore.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be deleted for everyone in the group.'**
+  String deleteChoreMessage(String name);
+
+  /// Name of the notification channel, shown in the phone's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Chore reminders'**
+  String get choreReminderChannel;
+
+  /// Title of a chore reminder notification.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s your turn today'**
+  String get choreReminderTitle;
+
+  /// Text of a chore reminder notification: the chore name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String choreReminderBody(String name);
+
+  /// Title of the dialog that shows the group's QR code, and tooltip of its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite with QR code'**
+  String get inviteQrTitle;
+
+  /// Hint under the group's QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend opens \"Join a group\" and scans this code.'**
+  String get inviteQrHint;
+
+  /// Button that closes a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeButton;
+
+  /// Button on the join screen that opens the QR scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get scanInviteButton;
+
+  /// Title of the QR scanner screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the group\'s QR code'**
+  String get scanInviteTitle;
+
+  /// Hint under the camera on the QR scanner screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code on your friend\'s phone.'**
+  String get scanInviteHint;
+
+  /// Shown when the scanned QR code is not a group invite.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a CoTab invite.'**
+  String get scanInviteWrongCode;
+
+  /// Shown when the QR scanner cannot use the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be opened. Allow camera access, or type the code instead.'**
+  String get scanInviteCameraError;
 }
 
 class _AppLocalizationsDelegate

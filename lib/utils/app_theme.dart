@@ -70,6 +70,12 @@ final ColorScheme darkColors = ColorScheme.fromSeed(
 final ThemeData lightTheme = buildTheme(lightColors);
 final ThemeData darkTheme = buildTheme(darkColors);
 
+// The QR code of a group invite. It is always dark green on white, also
+// in dark mode, because many cameras cannot read a light code on a dark
+// background.
+const Color qrCodeColor = Color(0xFF173D29);
+const Color qrBackgroundColor = Color(0xFFFFFFFF);
+
 // Builds the theme from a set of colors. Light and dark mode use the same
 // shapes and sizes; only the colors are different.
 ThemeData buildTheme(ColorScheme colors) {

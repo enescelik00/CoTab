@@ -39,6 +39,10 @@ class AddExpenseScreen extends StatefulWidget {
   final int? initialAmount;
   final DateTime? initialDate;
   final String? receiptPath;
+  // Only for a new expense: called with the saved expense before the
+  // screen closes. The shopping list uses it to link the bought items to
+  // the expense.
+  final Future<void> Function(Expense expense)? onSaved;
 
   const AddExpenseScreen({
     super.key,
@@ -52,6 +56,7 @@ class AddExpenseScreen extends StatefulWidget {
     this.initialAmount,
     this.initialDate,
     this.receiptPath,
+    this.onSaved,
   });
 
   @override
@@ -140,7 +145,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         _itemDrafts.add(
           ItemDraft(
             name: item.name,
-            amount: formatMoneyForInput(item.amount),
+            // Items without a price (from the shopping list) start with
+            // an empty amount field.
+            amount: item.amount > 0 ? formatMoneyForInput(item.amount) : '',
             userIds: Set<String>.from(_selectedMembers),
           ),
         );
@@ -441,7 +448,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           items: items,
         );
       } else {
-        await ExpenseService.addExpense(
+        final expense = await ExpenseService.addExpense(
           groupId: widget.group.id,
           title: _titleController.text.trim(),
           amount: amount,
@@ -453,6 +460,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           items: items,
           receiptPath: widget.receiptPath,
         );
+        if (widget.onSaved != null) {
+          await widget.onSaved!(expense);
+        }
       }
       if (mounted) {
         Navigator.pop(context, true);

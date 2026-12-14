@@ -21,10 +21,11 @@ CoTab is a mobile app for student houses and travel groups. It brings shared spe
 - [x] **Receipt scanning (OCR):** read the date, total and VAT from Turkish market receipts, then review and correct before saving
   - [x] Take or choose a receipt photo, read the text on the phone, parse store, date, total, VAT and items, check them on a review screen and continue to the item split
 - [x] **Item-level splitting:** assign each item on a receipt to one or more people (items are typed in, or filled in from a scanned receipt)
-- [ ] **QR invites:** join a group by scanning a QR code
+- [x] **QR invites:** join a group by scanning a QR code
 - [x] **Debt simplification:** settle up with the minimum number of payments, and record "I paid"
-- [ ] **Chore schedule:** rotating duties with reminder notifications
-- [ ] **Shared shopping list:** a bought item turns into an expense with one tap
+- [x] **Chore schedule:** rotating duties with reminder notifications
+- [x] **Shared shopping list:** a bought item turns into an expense with one tap
+  - [x] Real-time shared list: add items, tick them off, see who bought what
 
 ### Nice to have
 - [ ] Spending charts by category
