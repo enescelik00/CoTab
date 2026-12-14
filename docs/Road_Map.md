@@ -79,7 +79,7 @@ sync\_queue dışındaki her tabloda ayrıca iki kolon bulunur: updated\_at (son
 | sync\_queue | tablo, kayıt id, zaman damgası (yalnızca yerelde) |
 | settings | anahtar, değer; açık/koyu mod seçimi (yalnızca yerelde, senkron edilmez) |
 
-Senkronlanan her tabloda group\_id bulunur; gruba ait veriler bu sütunla indirilir. Veritabanı şu an sürüm 4: sürüm 1 users ve groups, sürüm 2 group\_members ve sync\_queue, sürüm 3 harcama tabloları ve settlements, sürüm 4 settings. Sıradaki tablo değişikliği (chores, shopping\_items) sürüm 5 olur.
+Senkronlanan her tabloda group\_id bulunur; gruba ait veriler bu sütunla indirilir. Veritabanı şu an sürüm 5: sürüm 1 users ve groups, sürüm 2 group\_members ve sync\_queue, sürüm 3 harcama tabloları ve settlements, sürüm 4 settings, sürüm 5 shopping\_items, chores ve chore\_assignments. Sıradaki tablo değişikliği sürüm 6 olur.
 
 **Kilit algoritmalar:**
 
@@ -139,7 +139,7 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 - [x] "Ödeme yaptım" akışı: grup ekranında Hesaplaşma kartı, önerilen ödemeler, kısmi ödeme, settlements kaydı ve bakiyeye etkisi (Enes Çelik)
 - [x] Harcama düzenleme: harcamaya dokununca dolu form açılır, bölüşümden çıkarılanların payları silinir (Enes Çelik)
 - Nöbet çizelgesi, rotasyon ve hatırlatma bildirimleri (Ahmet Anıl Çay)
-- Ortak alışveriş listesi, gerçek zamanlı güncelleme (Ahmet Anıl Çay)
+- [x] Ortak alışveriş listesi, gerçek zamanlı güncelleme (Ahmet Anıl Çay; ShoppingListScreen, veritabanı sürüm 5)
 - QR ile gruba katılma: qr\_flutter ile kod üretme, mobile\_scanner ile okuma (Ahmet Anıl Çay)
 - Türkçe çevirilerin gözden geçirilmesi; her metin baştan iki ARB dosyasına da yazıldığı için ayrı bir kurulum gerekmez (herkes, kendi ekranları için)
 

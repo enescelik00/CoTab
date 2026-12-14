@@ -423,4 +423,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineShowingSavedData => 'You\'re offline — showing saved data';
+
+  @override
+  String get shoppingListTitle => 'Shopping list';
+
+  @override
+  String get addShoppingItemButton => 'Add item';
+
+  @override
+  String get shoppingItemNameLabel => 'What do we need?';
+
+  @override
+  String get shoppingItemNameEmpty => 'Please enter what to buy.';
+
+  @override
+  String get shoppingListEmpty =>
+      'The list is empty. Add what the house needs.';
+
+  @override
+  String get shoppingListHint => 'Tap to tick off, press and hold to delete.';
+
+  @override
+  String get shoppingToBuyTitle => 'To buy';
+
+  @override
+  String get shoppingBoughtTitle => 'Bought';
+
+  @override
+  String get shoppingAllBought => 'Everything is bought.';
+
+  @override
+  String shoppingAddedBy(String name) {
+    return 'Added by $name';
+  }
+
+  @override
+  String shoppingBoughtBy(String name) {
+    return 'Bought by $name';
+  }
+
+  @override
+  String get deleteShoppingItemTitle => 'Delete item?';
+
+  @override
+  String deleteShoppingItemMessage(String name) {
+    return '\"$name\" will be removed from the list for everyone in the group.';
+  }
+
+  @override
+  String get shoppingItemDeleted => 'Item deleted';
 }

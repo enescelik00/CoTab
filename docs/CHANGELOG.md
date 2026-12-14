@@ -13,6 +13,16 @@ Entry format:
 
 ---
 
+## 2026-12-14 — Shared shopping list (Ahmet Anıl Çay)
+
+- Database version 5: new tables `shopping_items`, `chores` and `chore_assignments`. Old databases get them through `onUpgrade`. The chore tables are added now so the chore schedule does not need another database version; their screens come in the next pull request.
+- New `ShoppingItem` model and `ShoppingService` (`lib/services/shopping_service.dart`): add an item, tick it off or put it back (`bought_by`, `bought_at`), and soft-delete it, all with `SyncService.saveRow`, so it works offline. `shopping_items` is in `SyncService.groupTables`.
+- Real-time: while the shopping list is open, `ShoppingService.listenToGroup` listens to the group's items in Firestore and saves the changes of the other members to SQLite ("newer wins"), so a new or bought item shows up without refreshing.
+- New screen `ShoppingListScreen`, opened with the cart icon on the group screen: "To buy" (oldest first, "Added by Ali") and "Bought" (crossed out, "Bought by Ayşe"). Tap to tick off, press and hold to delete, pull to refresh, "Add item" button with a dialog. New widgets `ShoppingItemTile` and `AddShoppingItemDialog`, helpers in `lib/utils/shopping_list.dart`.
+- `expense_id` in `shopping_items` is for the next step: turning a bought item into an expense.
+- English and Turkish texts for the new screen.
+- Tests: `ShoppingItem` map round trip and column names, name cleaning, sorting, and the screen (empty list, both sections, everything bought, empty name error, cancel).
+
 ## 2026-11-28 — Item split (Enes Çelik)
 
 - New split type "Items" in the expense form: add receipt items (name and amount), choose who had each item with chips, and every item is split equally between those people (the payer gets the leftover kuruş of each item). A "Per person" list shows what everybody pays, and the total turns green when the items add up to the expense amount.

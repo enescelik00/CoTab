@@ -127,5 +127,19 @@
   "splitErrorNoItems": "En az bir kalem ekle.",
   "splitErrorItem": "Her kalemin adı, tutarı ve en az bir kişisi olmalı.",
   "splitErrorItemsTotal": "Kalemlerin toplamı harcama tutarına eşit olmalı.",
-  "offlineShowingSavedData": "Çevrimdışısın — kayıtlı veriler gösteriliyor"
+  "offlineShowingSavedData": "Çevrimdışısın — kayıtlı veriler gösteriliyor",
+  "shoppingListTitle": "Alışveriş listesi",
+  "addShoppingItemButton": "Ürün ekle",
+  "shoppingItemNameLabel": "Ne lazım?",
+  "shoppingItemNameEmpty": "Lütfen alınacak şeyi yaz.",
+  "shoppingListEmpty": "Liste boş. Evin ihtiyaçlarını ekle.",
+  "shoppingListHint": "Alındı işaretlemek için dokun, silmek için basılı tut.",
+  "shoppingToBuyTitle": "Alınacaklar",
+  "shoppingBoughtTitle": "Alınanlar",
+  "shoppingAllBought": "Her şey alındı.",
+  "shoppingAddedBy": "Ekleyen: {name}",
+  "shoppingBoughtBy": "Alan: {name}",
+  "deleteShoppingItemTitle": "Ürün silinsin mi?",
+  "deleteShoppingItemMessage": "\"{name}\" gruptaki herkes için listeden kaldırılacak.",
+  "shoppingItemDeleted": "Ürün silindi"
 }

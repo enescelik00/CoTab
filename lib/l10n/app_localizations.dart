@@ -865,6 +865,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re offline — showing saved data'**
   String get offlineShowingSavedData;
+
+  /// Title of the shared shopping list screen and tooltip of its button on the group screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list'**
+  String get shoppingListTitle;
+
+  /// Button and dialog title for adding an item to the shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addShoppingItemButton;
+
+  /// Label of the name field when adding a shopping list item, e.g. 'Milk 2L'.
+  ///
+  /// In en, this message translates to:
+  /// **'What do we need?'**
+  String get shoppingItemNameLabel;
+
+  /// Error when the shopping list item name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter what to buy.'**
+  String get shoppingItemNameEmpty;
+
+  /// Shown when the shopping list has no items.
+  ///
+  /// In en, this message translates to:
+  /// **'The list is empty. Add what the house needs.'**
+  String get shoppingListEmpty;
+
+  /// Small hint above the shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to tick off, press and hold to delete.'**
+  String get shoppingListHint;
+
+  /// Title above the items that still have to be bought.
+  ///
+  /// In en, this message translates to:
+  /// **'To buy'**
+  String get shoppingToBuyTitle;
+
+  /// Title above the items that were bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get shoppingBoughtTitle;
+
+  /// Shown when every item on the shopping list is bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is bought.'**
+  String get shoppingAllBought;
+
+  /// Grey line under an item that still has to be bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by {name}'**
+  String shoppingAddedBy(String name);
+
+  /// Grey line under a bought item.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought by {name}'**
+  String shoppingBoughtBy(String name);
+
+  /// Title of the dialog that confirms deleting a shopping list item.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete item?'**
+  String get deleteShoppingItemTitle;
+
+  /// Text of the dialog that confirms deleting a shopping list item.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed from the list for everyone in the group.'**
+  String deleteShoppingItemMessage(String name);
+
+  /// Shown after a shopping list item was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Item deleted'**
+  String get shoppingItemDeleted;
 }
 
 class _AppLocalizationsDelegate

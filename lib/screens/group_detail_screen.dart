@@ -19,6 +19,7 @@ import '../widgets/settlement_tile.dart';
 import '../widgets/suggested_payment_tile.dart';
 import 'add_expense_screen.dart';
 import 'receipt_camera_screen.dart';
+import 'shopping_list_screen.dart';
 
 // Shows one group: its invite code, its members with their balances, the
 // suggested payments to settle up, and its expenses and payments.
@@ -163,6 +164,19 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     }
   }
 
+  void _openShoppingList() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ShoppingListScreen(
+          group: widget.group,
+          members: _members,
+          currentUserId: AuthService.currentUserId!,
+        ),
+      ),
+    );
+  }
+
   void _showMessage(String message) {
     ScaffoldMessenger.of(
       context,
@@ -266,6 +280,12 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
       appBar: AppBar(
         title: Text(widget.group.name),
         actions: [
+          IconButton(
+            // Disabled until the members are loaded (for the names).
+            onPressed: _members.isEmpty ? null : _openShoppingList,
+            icon: const Icon(Icons.shopping_cart_outlined),
+            tooltip: texts.shoppingListTitle,
+          ),
           IconButton(
             onPressed: () => Navigator.push(
               context,

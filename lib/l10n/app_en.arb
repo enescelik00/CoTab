@@ -514,5 +514,76 @@
   "offlineShowingSavedData": "You're offline — showing saved data",
   "@offlineShowingSavedData": {
     "description": "Shown above the group list when the server could not be reached."
+  },
+  "shoppingListTitle": "Shopping list",
+  "@shoppingListTitle": {
+    "description": "Title of the shared shopping list screen and tooltip of its button on the group screen."
+  },
+  "addShoppingItemButton": "Add item",
+  "@addShoppingItemButton": {
+    "description": "Button and dialog title for adding an item to the shopping list."
+  },
+  "shoppingItemNameLabel": "What do we need?",
+  "@shoppingItemNameLabel": {
+    "description": "Label of the name field when adding a shopping list item, e.g. 'Milk 2L'."
+  },
+  "shoppingItemNameEmpty": "Please enter what to buy.",
+  "@shoppingItemNameEmpty": {
+    "description": "Error when the shopping list item name is empty."
+  },
+  "shoppingListEmpty": "The list is empty. Add what the house needs.",
+  "@shoppingListEmpty": {
+    "description": "Shown when the shopping list has no items."
+  },
+  "shoppingListHint": "Tap to tick off, press and hold to delete.",
+  "@shoppingListHint": {
+    "description": "Small hint above the shopping list."
+  },
+  "shoppingToBuyTitle": "To buy",
+  "@shoppingToBuyTitle": {
+    "description": "Title above the items that still have to be bought."
+  },
+  "shoppingBoughtTitle": "Bought",
+  "@shoppingBoughtTitle": {
+    "description": "Title above the items that were bought."
+  },
+  "shoppingAllBought": "Everything is bought.",
+  "@shoppingAllBought": {
+    "description": "Shown when every item on the shopping list is bought."
+  },
+  "shoppingAddedBy": "Added by {name}",
+  "@shoppingAddedBy": {
+    "description": "Grey line under an item that still has to be bought.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingBoughtBy": "Bought by {name}",
+  "@shoppingBoughtBy": {
+    "description": "Grey line under a bought item.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteShoppingItemTitle": "Delete item?",
+  "@deleteShoppingItemTitle": {
+    "description": "Title of the dialog that confirms deleting a shopping list item."
+  },
+  "deleteShoppingItemMessage": "\"{name}\" will be removed from the list for everyone in the group.",
+  "@deleteShoppingItemMessage": {
+    "description": "Text of the dialog that confirms deleting a shopping list item.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingItemDeleted": "Item deleted",
+  "@shoppingItemDeleted": {
+    "description": "Shown after a shopping list item was deleted."
   }
 }

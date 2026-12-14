@@ -426,4 +426,53 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get offlineShowingSavedData =>
       'Çevrimdışısın — kayıtlı veriler gösteriliyor';
+
+  @override
+  String get shoppingListTitle => 'Alışveriş listesi';
+
+  @override
+  String get addShoppingItemButton => 'Ürün ekle';
+
+  @override
+  String get shoppingItemNameLabel => 'Ne lazım?';
+
+  @override
+  String get shoppingItemNameEmpty => 'Lütfen alınacak şeyi yaz.';
+
+  @override
+  String get shoppingListEmpty => 'Liste boş. Evin ihtiyaçlarını ekle.';
+
+  @override
+  String get shoppingListHint =>
+      'Alındı işaretlemek için dokun, silmek için basılı tut.';
+
+  @override
+  String get shoppingToBuyTitle => 'Alınacaklar';
+
+  @override
+  String get shoppingBoughtTitle => 'Alınanlar';
+
+  @override
+  String get shoppingAllBought => 'Her şey alındı.';
+
+  @override
+  String shoppingAddedBy(String name) {
+    return 'Ekleyen: $name';
+  }
+
+  @override
+  String shoppingBoughtBy(String name) {
+    return 'Alan: $name';
+  }
+
+  @override
+  String get deleteShoppingItemTitle => 'Ürün silinsin mi?';
+
+  @override
+  String deleteShoppingItemMessage(String name) {
+    return '\"$name\" gruptaki herkes için listeden kaldırılacak.';
+  }
+
+  @override
+  String get shoppingItemDeleted => 'Ürün silindi';
 }

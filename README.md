@@ -25,6 +25,7 @@ CoTab is a mobile app for student houses and travel groups. It brings shared spe
 - [x] **Debt simplification:** settle up with the minimum number of payments, and record "I paid"
 - [ ] **Chore schedule:** rotating duties with reminder notifications
 - [ ] **Shared shopping list:** a bought item turns into an expense with one tap
+  - [x] Real-time shared list: add items, tick them off, see who bought what
 
 ### Nice to have
 - [ ] Spending charts by category
