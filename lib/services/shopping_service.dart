@@ -47,6 +47,22 @@ class ShoppingService {
     await SyncService.saveRow('shopping_items', row);
   }
 
+  // Remembers that the bought items were added as this expense, so they
+  // are not offered as an expense again.
+  static Future<void> linkToExpense(
+    List<ShoppingItem> items,
+    String expenseId,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    for (final item in items) {
+      final row = item.toMap();
+      row['expense_id'] = expenseId;
+      row['updated_at'] = now;
+      await SyncService.saveRow('shopping_items', row);
+    }
+  }
+
   // Soft-deletes an item.
   static Future<void> deleteItem(ShoppingItem item) async {
     final now = DateTime.now().millisecondsSinceEpoch;

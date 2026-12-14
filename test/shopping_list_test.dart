@@ -182,6 +182,63 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
     });
 
+    testWidgets('Add as expense is offered for bought items only', (
+      tester,
+    ) async {
+      await openScreen(tester, [makeItem('a', 'Süt')]);
+      expect(find.text('Add as expense'), findsNothing);
+    });
+
+    testWidgets('Add as expense is shown when something was bought', (
+      tester,
+    ) async {
+      await openScreen(tester, [
+        makeItem('b', 'Ekmek', isBought: true, boughtBy: 'ali', boughtAt: 5),
+      ]);
+      expect(find.text('Add as expense'), findsOneWidget);
+    });
+
+    testWidgets('Add as expense opens the item split with the bought items', (
+      tester,
+    ) async {
+      await openScreen(tester, [
+        makeItem('a', 'Süt'),
+        makeItem('b', 'Ekmek', isBought: true, boughtBy: 'ali', boughtAt: 5),
+        makeItem('c', 'Çay', isBought: true, boughtBy: 'ayse', boughtAt: 6),
+      ]);
+
+      await tester.tap(find.text('Add as expense'));
+      await tester.pumpAndSettle();
+
+      // The expense form, with one item card per bought item and empty
+      // prices; the item that is still to buy is not there.
+      expect(find.text('Add expense'), findsWidgets);
+      expect(find.widgetWithText(TextField, 'Ekmek'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Çay'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Süt'), findsNothing);
+    });
+
+    testWidgets('an item already in expenses is not offered again', (
+      tester,
+    ) async {
+      final item = ShoppingItem(
+        id: 'b',
+        groupId: 'group1',
+        name: 'Ekmek',
+        addedBy: 'ali',
+        createdAt: 1,
+        isBought: true,
+        boughtBy: 'ali',
+        boughtAt: 5,
+        expenseId: 'expense1',
+        updatedAt: 5,
+      );
+      await openScreen(tester, [item]);
+
+      expect(find.text('Add as expense'), findsNothing);
+      expect(find.text('Bought by Ali · in expenses'), findsOneWidget);
+    });
+
     testWidgets('Cancel closes the add dialog', (tester) async {
       await openScreen(tester, []);
 

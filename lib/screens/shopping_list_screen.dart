@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/expense_item.dart';
 import '../models/group.dart';
 import '../models/shopping_item.dart';
 import '../services/shopping_service.dart';
@@ -11,6 +12,7 @@ import '../services/sync_service.dart';
 import '../utils/shopping_list.dart';
 import '../widgets/add_shopping_item_dialog.dart';
 import '../widgets/shopping_item_tile.dart';
+import 'add_expense_screen.dart';
 
 // The shared shopping list of a group: what still has to be bought, and
 // what was bought. Tap an item to tick it off (or put it back), press and
@@ -157,6 +159,61 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     }
   }
 
+  // "Bought by Ayşe", plus "· in expenses" once it was added as an
+  // expense.
+  String _boughtSubtitle(AppLocalizations texts, ShoppingItem item) {
+    final boughtBy = texts.shoppingBoughtBy(_memberName(item.boughtBy ?? ''));
+    if (item.expenseId == null) {
+      return boughtBy;
+    }
+    return '$boughtBy · ${texts.shoppingInExpenses}';
+  }
+
+  // Opens the expense form in the item split with the bought items that
+  // are not an expense yet. The prices are typed in there. After saving,
+  // the items are linked to the new expense.
+  Future<void> _addBoughtAsExpense() async {
+    final texts = AppLocalizations.of(context)!;
+    final items = boughtItemsWithoutExpense(_items);
+
+    final expenseItems = <ExpenseItem>[];
+    for (final item in items) {
+      expenseItems.add(
+        ExpenseItem(
+          // The ids are not used for a new expense.
+          id: item.id,
+          groupId: item.groupId,
+          expenseId: '',
+          name: item.name,
+          amount: 0,
+          updatedAt: item.updatedAt,
+        ),
+      );
+    }
+
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddExpenseScreen(
+          group: widget.group,
+          members: widget.members,
+          currentUserId: widget.currentUserId,
+          items: expenseItems,
+          onSaved: (expense) =>
+              ShoppingService.linkToExpense(items, expense.id),
+        ),
+      ),
+    );
+    if (saved == true) {
+      await _readItems();
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(texts.shoppingExpenseSaved)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context)!;
@@ -223,7 +280,22 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
             ),
           if (bought.isNotEmpty) ...[
             const SizedBox(height: 24),
-            Text(texts.shoppingBoughtTitle, style: textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    texts.shoppingBoughtTitle,
+                    style: textTheme.titleMedium,
+                  ),
+                ),
+                if (boughtItemsWithoutExpense(_items).isNotEmpty)
+                  TextButton.icon(
+                    onPressed: _addBoughtAsExpense,
+                    icon: const Icon(Icons.receipt_long_outlined),
+                    label: Text(texts.shoppingAddAsExpense),
+                  ),
+              ],
+            ),
             const SizedBox(height: 8),
             Card(
               child: Column(
@@ -231,9 +303,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                   for (final item in bought)
                     ShoppingItemTile(
                       item: item,
-                      subtitle: texts.shoppingBoughtBy(
-                        _memberName(item.boughtBy ?? ''),
-                      ),
+                      subtitle: _boughtSubtitle(texts, item),
                       onTap: () => _toggleBought(item),
                       onLongPress: () => _deleteItem(item),
                     ),

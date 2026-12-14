@@ -475,4 +475,127 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shoppingItemDeleted => 'Ürün silindi';
+
+  @override
+  String get shoppingAddAsExpense => 'Harcama olarak ekle';
+
+  @override
+  String get shoppingInExpenses => 'harcamalarda';
+
+  @override
+  String get shoppingExpenseSaved => 'Alınan ürünler harcama olarak eklendi.';
+
+  @override
+  String get choresTitle => 'Nöbetler';
+
+  @override
+  String get addChoreTitle => 'Nöbet ekle';
+
+  @override
+  String get choresEmpty =>
+      'Henüz nöbet yok. \"Çöpü çıkar\" gibi bir nöbet ekleyin ve sırayla yapın.';
+
+  @override
+  String get choresHint => 'Silmek için nöbete basılı tut.';
+
+  @override
+  String get choreEveryDay => 'Her gün';
+
+  @override
+  String get choreEveryWeek => 'Her hafta';
+
+  @override
+  String get choreEveryTwoWeeks => '2 haftada bir';
+
+  @override
+  String choreEveryNDays(int days) {
+    return '$days günde bir';
+  }
+
+  @override
+  String choreNowTurn(String name) {
+    return 'Şimdi: $name';
+  }
+
+  @override
+  String choreNextTurn(String name, String date) {
+    return 'Sonra: $name, $date itibarıyla';
+  }
+
+  @override
+  String get choreYou => 'Sen';
+
+  @override
+  String get choreDoneButton => 'Yaptım';
+
+  @override
+  String get choreUndoButton => 'Geri al';
+
+  @override
+  String get choreMarkedDone => 'Eline sağlık! Yapıldı olarak işaretlendi.';
+
+  @override
+  String get choreNameLabel => 'Nöbet';
+
+  @override
+  String get choreErrorName => 'Lütfen nöbete bir ad ver.';
+
+  @override
+  String get choreFrequencyLabel => 'Tekrar';
+
+  @override
+  String get choreWhoTitle => 'Kimler sırayla yapacak?';
+
+  @override
+  String get choreWhoHint =>
+      'Sıra, kişileri işaretlediğin sırayla gider. Bugün 1 numarayla başlar.';
+
+  @override
+  String get choreErrorNoMembers => 'En az bir kişi işaretle.';
+
+  @override
+  String get deleteChoreTitle => 'Nöbet silinsin mi?';
+
+  @override
+  String deleteChoreMessage(String name) {
+    return '\"$name\" gruptaki herkes için silinecek.';
+  }
+
+  @override
+  String get choreReminderChannel => 'Nöbet hatırlatmaları';
+
+  @override
+  String get choreReminderTitle => 'Bugün sıra sende';
+
+  @override
+  String choreReminderBody(String name) {
+    return '$name';
+  }
+
+  @override
+  String get inviteQrTitle => 'QR kodla davet et';
+
+  @override
+  String get inviteQrHint =>
+      'Arkadaşın \"Gruba katıl\" ekranını açıp bu kodu okutsun.';
+
+  @override
+  String get closeButton => 'Kapat';
+
+  @override
+  String get scanInviteButton => 'QR kodu okut';
+
+  @override
+  String get scanInviteTitle => 'Grubun QR kodunu okut';
+
+  @override
+  String get scanInviteHint =>
+      'Kamerayı arkadaşının telefonundaki QR koda tut.';
+
+  @override
+  String get scanInviteWrongCode => 'Bu bir CoTab daveti değil.';
+
+  @override
+  String get scanInviteCameraError =>
+      'Kamera açılamadı. Kamera iznini ver ya da kodu elle yaz.';
 }

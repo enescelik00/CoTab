@@ -33,3 +33,15 @@ List<ShoppingItem> boughtItems(List<ShoppingItem> items) {
   result.sort((a, b) => (b.boughtAt ?? 0).compareTo(a.boughtAt ?? 0));
   return result;
 }
+
+// The bought items that are not an expense yet; "Add as expense" turns
+// them into one expense.
+List<ShoppingItem> boughtItemsWithoutExpense(List<ShoppingItem> items) {
+  final result = <ShoppingItem>[];
+  for (final item in boughtItems(items)) {
+    if (item.expenseId == null) {
+      result.add(item);
+    }
+  }
+  return result;
+}

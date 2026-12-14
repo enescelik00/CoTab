@@ -472,4 +472,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingItemDeleted => 'Item deleted';
+
+  @override
+  String get shoppingAddAsExpense => 'Add as expense';
+
+  @override
+  String get shoppingInExpenses => 'in expenses';
+
+  @override
+  String get shoppingExpenseSaved =>
+      'The bought items were added as an expense.';
+
+  @override
+  String get choresTitle => 'Chores';
+
+  @override
+  String get addChoreTitle => 'Add chore';
+
+  @override
+  String get choresEmpty =>
+      'No chores yet. Add one, e.g. \"Take out the trash\", and take turns.';
+
+  @override
+  String get choresHint => 'Press and hold a chore to delete it.';
+
+  @override
+  String get choreEveryDay => 'Every day';
+
+  @override
+  String get choreEveryWeek => 'Every week';
+
+  @override
+  String get choreEveryTwoWeeks => 'Every 2 weeks';
+
+  @override
+  String choreEveryNDays(int days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String choreNowTurn(String name) {
+    return 'Now: $name';
+  }
+
+  @override
+  String choreNextTurn(String name, String date) {
+    return 'Next: $name, from $date';
+  }
+
+  @override
+  String get choreYou => 'You';
+
+  @override
+  String get choreDoneButton => 'Done';
+
+  @override
+  String get choreUndoButton => 'Undo';
+
+  @override
+  String get choreMarkedDone => 'Nice! Marked as done.';
+
+  @override
+  String get choreNameLabel => 'Chore';
+
+  @override
+  String get choreErrorName => 'Please enter a name for the chore.';
+
+  @override
+  String get choreFrequencyLabel => 'Repeats';
+
+  @override
+  String get choreWhoTitle => 'Who takes turns?';
+
+  @override
+  String get choreWhoHint =>
+      'The turns go in the order you tick the people. It starts today with number 1.';
+
+  @override
+  String get choreErrorNoMembers => 'Tick at least one person.';
+
+  @override
+  String get deleteChoreTitle => 'Delete chore?';
+
+  @override
+  String deleteChoreMessage(String name) {
+    return '\"$name\" will be deleted for everyone in the group.';
+  }
+
+  @override
+  String get choreReminderChannel => 'Chore reminders';
+
+  @override
+  String get choreReminderTitle => 'It\'s your turn today';
+
+  @override
+  String choreReminderBody(String name) {
+    return '$name';
+  }
+
+  @override
+  String get inviteQrTitle => 'Invite with QR code';
+
+  @override
+  String get inviteQrHint =>
+      'Your friend opens \"Join a group\" and scans this code.';
+
+  @override
+  String get closeButton => 'Close';
+
+  @override
+  String get scanInviteButton => 'Scan QR code';
+
+  @override
+  String get scanInviteTitle => 'Scan the group\'s QR code';
+
+  @override
+  String get scanInviteHint =>
+      'Point the camera at the QR code on your friend\'s phone.';
+
+  @override
+  String get scanInviteWrongCode => 'This is not a CoTab invite.';
+
+  @override
+  String get scanInviteCameraError =>
+      'The camera could not be opened. Allow camera access, or type the code instead.';
 }

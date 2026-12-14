@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/auth_gate.dart';
+import 'services/notification_service.dart';
 import 'services/theme_service.dart';
 import 'utils/app_theme.dart';
 
@@ -13,6 +14,8 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Read the saved light/dark choice, so the app opens in the right mode.
   await ThemeService.load();
+  // Chore reminders are local notifications (see NotificationService).
+  await NotificationService.init();
   runApp(const CoTabApp());
 }
 

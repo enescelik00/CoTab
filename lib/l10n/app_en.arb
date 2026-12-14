@@ -585,5 +585,177 @@
   "shoppingItemDeleted": "Item deleted",
   "@shoppingItemDeleted": {
     "description": "Shown after a shopping list item was deleted."
+  },
+  "shoppingAddAsExpense": "Add as expense",
+  "@shoppingAddAsExpense": {
+    "description": "Button above the bought items that opens the expense form with them."
+  },
+  "shoppingInExpenses": "in expenses",
+  "@shoppingInExpenses": {
+    "description": "Added after 'Bought by …' when the item was already added as an expense."
+  },
+  "shoppingExpenseSaved": "The bought items were added as an expense.",
+  "@shoppingExpenseSaved": {
+    "description": "Shown after the bought items were saved as an expense."
+  },
+  "choresTitle": "Chores",
+  "@choresTitle": {
+    "description": "Title of the chore schedule screen and tooltip of its button on the group screen."
+  },
+  "addChoreTitle": "Add chore",
+  "@addChoreTitle": {
+    "description": "Button and screen title for adding a chore."
+  },
+  "choresEmpty": "No chores yet. Add one, e.g. \"Take out the trash\", and take turns.",
+  "@choresEmpty": {
+    "description": "Shown when the group has no chores."
+  },
+  "choresHint": "Press and hold a chore to delete it.",
+  "@choresHint": {
+    "description": "Small hint above the chore list."
+  },
+  "choreEveryDay": "Every day",
+  "@choreEveryDay": {
+    "description": "How often a chore repeats."
+  },
+  "choreEveryWeek": "Every week",
+  "@choreEveryWeek": {
+    "description": "How often a chore repeats."
+  },
+  "choreEveryTwoWeeks": "Every 2 weeks",
+  "@choreEveryTwoWeeks": {
+    "description": "How often a chore repeats."
+  },
+  "choreEveryNDays": "Every {days} days",
+  "@choreEveryNDays": {
+    "description": "How often a chore repeats, e.g. 'Every 3 days'.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "choreNowTurn": "Now: {name}",
+  "@choreNowTurn": {
+    "description": "Whose turn a chore is now.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choreNextTurn": "Next: {name}, from {date}",
+  "@choreNextTurn": {
+    "description": "Whose turn a chore is next and when it starts.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "choreYou": "You",
+  "@choreYou": {
+    "description": "Shown instead of the signed-in user's name in the chore schedule."
+  },
+  "choreDoneButton": "Done",
+  "@choreDoneButton": {
+    "description": "Button that marks the current turn of a chore as done."
+  },
+  "choreUndoButton": "Undo",
+  "@choreUndoButton": {
+    "description": "Button that marks a done turn as not done again."
+  },
+  "choreMarkedDone": "Nice! Marked as done.",
+  "@choreMarkedDone": {
+    "description": "Shown after a chore turn was marked as done."
+  },
+  "choreNameLabel": "Chore",
+  "@choreNameLabel": {
+    "description": "Label of the chore name field, e.g. 'Take out the trash'."
+  },
+  "choreErrorName": "Please enter a name for the chore.",
+  "@choreErrorName": {
+    "description": "Error when the chore name is empty."
+  },
+  "choreFrequencyLabel": "Repeats",
+  "@choreFrequencyLabel": {
+    "description": "Label of the field that chooses how often a chore repeats."
+  },
+  "choreWhoTitle": "Who takes turns?",
+  "@choreWhoTitle": {
+    "description": "Title above the members in the add chore form."
+  },
+  "choreWhoHint": "The turns go in the order you tick the people. It starts today with number 1.",
+  "@choreWhoHint": {
+    "description": "Hint under 'Who takes turns?'."
+  },
+  "choreErrorNoMembers": "Tick at least one person.",
+  "@choreErrorNoMembers": {
+    "description": "Error when nobody is ticked in the add chore form."
+  },
+  "deleteChoreTitle": "Delete chore?",
+  "@deleteChoreTitle": {
+    "description": "Title of the dialog that confirms deleting a chore."
+  },
+  "deleteChoreMessage": "\"{name}\" will be deleted for everyone in the group.",
+  "@deleteChoreMessage": {
+    "description": "Text of the dialog that confirms deleting a chore.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choreReminderChannel": "Chore reminders",
+  "@choreReminderChannel": {
+    "description": "Name of the notification channel, shown in the phone's settings."
+  },
+  "choreReminderTitle": "It's your turn today",
+  "@choreReminderTitle": {
+    "description": "Title of a chore reminder notification."
+  },
+  "choreReminderBody": "{name}",
+  "@choreReminderBody": {
+    "description": "Text of a chore reminder notification: the chore name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteQrTitle": "Invite with QR code",
+  "@inviteQrTitle": {
+    "description": "Title of the dialog that shows the group's QR code, and tooltip of its button."
+  },
+  "inviteQrHint": "Your friend opens \"Join a group\" and scans this code.",
+  "@inviteQrHint": {
+    "description": "Hint under the group's QR code."
+  },
+  "closeButton": "Close",
+  "@closeButton": {
+    "description": "Button that closes a dialog."
+  },
+  "scanInviteButton": "Scan QR code",
+  "@scanInviteButton": {
+    "description": "Button on the join screen that opens the QR scanner."
+  },
+  "scanInviteTitle": "Scan the group's QR code",
+  "@scanInviteTitle": {
+    "description": "Title of the QR scanner screen."
+  },
+  "scanInviteHint": "Point the camera at the QR code on your friend's phone.",
+  "@scanInviteHint": {
+    "description": "Hint under the camera on the QR scanner screen."
+  },
+  "scanInviteWrongCode": "This is not a CoTab invite.",
+  "@scanInviteWrongCode": {
+    "description": "Shown when the scanned QR code is not a group invite."
+  },
+  "scanInviteCameraError": "The camera could not be opened. Allow camera access, or type the code instead.",
+  "@scanInviteCameraError": {
+    "description": "Shown when the QR scanner cannot use the camera."
   }
 }

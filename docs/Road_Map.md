@@ -51,8 +51,8 @@ Kod öğrenci seviyesinde ve sade tutulur: ek mimari katmanı, kod üretimi gere
 | Uzak sunucu | firebase\_auth, cloud\_firestore | Eklendi (Ahmet Anıl Çay); senkron SyncService ile |
 | Fiş okuma | google\_mlkit\_text\_recognition | Faz 1'de ham metin denemesi eklendi; fiş alanlarını ayrıştırma Faz 2'de |
 | Kamera ve galeri | image\_picker | Faz 1'de fotoğraf çekme/seçme ve önizleme eklendi |
-| Bildirim | flutter\_local\_notifications | Nöbet hatırlatmaları, Faz 2 |
-| QR ile davet | qr\_flutter (üretme) + mobile\_scanner (okuma) | Faz 2'de eklenecek |
+| Bildirim | flutter\_local\_notifications (+ timezone) | Nöbet hatırlatmaları: sıra sendeyken o gün saat 10:00’da yerel bildirim. Eklendi (Ahmet Anıl Çay) |
+| QR ile davet | qr\_flutter (üretme) + mobile\_scanner (okuma) | Eklendi (Ahmet Anıl Çay); QR metni COTAB:KOD |
 | Dil desteği | flutter\_localizations + intl, ARB dosyaları | İngilizce varsayılan, Türkçe ikinci dil |
 | Test | flutter\_test | Modeller, bölüştürme, bakiye, para biçimi, senkron kuralları, form ekranları, tema ve fiş tarama hata durumları için testler |
 
@@ -138,14 +138,14 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 - [x] Borç sadeleştirme algoritması ve birim testleri (Enes Çelik; lib/utils/debt_simplifier.dart)
 - [x] "Ödeme yaptım" akışı: grup ekranında Hesaplaşma kartı, önerilen ödemeler, kısmi ödeme, settlements kaydı ve bakiyeye etkisi (Enes Çelik)
 - [x] Harcama düzenleme: harcamaya dokununca dolu form açılır, bölüşümden çıkarılanların payları silinir (Enes Çelik)
-- Nöbet çizelgesi, rotasyon ve hatırlatma bildirimleri (Ahmet Anıl Çay)
+- [x] Nöbet çizelgesi, rotasyon ve hatırlatma bildirimleri (Ahmet Anıl Çay; ChoresScreen, lib/utils/chore_rotation.dart, NotificationService)
 - [x] Ortak alışveriş listesi, gerçek zamanlı güncelleme (Ahmet Anıl Çay; ShoppingListScreen, veritabanı sürüm 5)
-- QR ile gruba katılma: qr\_flutter ile kod üretme, mobile\_scanner ile okuma (Ahmet Anıl Çay)
+- [x] QR ile gruba katılma: qr\_flutter ile kod üretme, mobile\_scanner ile okuma (Ahmet Anıl Çay)
 - Türkçe çevirilerin gözden geçirilmesi; her metin baştan iki ARB dosyasına da yazıldığı için ayrı bir kurulum gerekmez (herkes, kendi ekranları için)
 
 ### Faz 3 — Entegrasyon ve cila (14–25 Aralık)
 
-- Alınan ürünün harcamaya dönüşmesi, modüller arası bağlantılar (Enes Çelik + Ahmet Anıl Çay)
+- [x] Alınan ürünün harcamaya dönüşmesi: alışveriş listesinde "Harcama olarak ekle", kalem bölüştürmesi dolu açılır (Ahmet Anıl Çay)
 - Offline senaryolar ve senkron çakışma testleri (Ahmet Anıl Çay)
 - Fiş okuma doğruluğunu 20+ gerçek fişle ölçme ve iyileştirme (Enes Yahya Bodur)
 - Boş durum ekranları, hata mesajları, yükleme durumları, karanlık mod (herkes)

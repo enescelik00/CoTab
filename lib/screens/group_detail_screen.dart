@@ -13,11 +13,13 @@ import '../services/sync_service.dart';
 import '../utils/balance_calculator.dart';
 import '../utils/debt_simplifier.dart';
 import '../widgets/expense_tile.dart';
+import '../widgets/invite_qr_dialog.dart';
 import '../widgets/member_balance_tile.dart';
 import '../widgets/settle_up_dialog.dart';
 import '../widgets/settlement_tile.dart';
 import '../widgets/suggested_payment_tile.dart';
 import 'add_expense_screen.dart';
+import 'chores_screen.dart';
 import 'receipt_camera_screen.dart';
 import 'shopping_list_screen.dart';
 
@@ -177,6 +179,19 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
     );
   }
 
+  void _openChores() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ChoresScreen(
+          group: widget.group,
+          members: _members,
+          currentUserId: AuthService.currentUserId!,
+        ),
+      ),
+    );
+  }
+
   void _showMessage(String message) {
     ScaffoldMessenger.of(
       context,
@@ -285,6 +300,11 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
             onPressed: _members.isEmpty ? null : _openShoppingList,
             icon: const Icon(Icons.shopping_cart_outlined),
             tooltip: texts.shoppingListTitle,
+          ),
+          IconButton(
+            onPressed: _members.isEmpty ? null : _openChores,
+            icon: const Icon(Icons.cleaning_services_outlined),
+            tooltip: texts.choresTitle,
           ),
           IconButton(
             onPressed: () => Navigator.push(
@@ -455,6 +475,15 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                   icon: const Icon(Icons.copy),
                   tooltip: texts.inviteCodeCopy,
                   onPressed: _copyInviteCode,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.qr_code),
+                  tooltip: texts.inviteQrTitle,
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (context) =>
+                        InviteQrDialog(inviteCode: widget.group.inviteCode),
+                  ),
                 ),
               ],
             ),
