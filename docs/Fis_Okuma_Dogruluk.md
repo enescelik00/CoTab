@@ -49,11 +49,11 @@ Kurallar:
 ## Metin dosyasıyla fiş ekleme (eski yol, bir fiş ≈ 2 dakika)
 
 1. Uygulamada bir grubu aç, fiş simgesine dokun, fişin fotoğrafını çek (veya galeriden seç) ve **Metni oku**'ya bas.
-2. Önizleme ekranındaki **Ham metin** bölümünü aç, metni seçip kopyala.
+2. Önizleme ekranındaki **Okunan metin** bölümünü aç, metni seçip kopyala.
 3. Metni `test/fixtures/receipts/` klasörüne yeni bir dosya olarak kaydet. Ad: `zincir_sıra.txt` (ör. `bim_3.txt`, `eczane_1.txt`). Türkçe karakterleri dosya adında kullanma.
 4. Fişin gerçek değerlerini (OCR'a değil, kâğıt fişe bakarak) `test/fixtures/receipts/expected.json` dosyasına ekle: mağaza, tarih (`yyyy-MM-dd`), toplam ve KDV (kuruş cinsinden), kalem sayısı.
 5. `flutter test test/receipt_fixtures_test.dart` çalıştır. Test çıktısında hangi alanın kaç fişte doğru okunduğu yazar.
-6. Aşağıdaki kayıt tablosuna bir satır ekle.
+6. Ölçüm turunun sonunda aşağıdaki özet tabloyu güncelle.
 
 Kişisel bilgi uyarısı: fişte kart numarasının son haneleri, isim veya telefon varsa `.txt` dosyasına eklemeden önce o satırları `XXXX` ile değiştir. Fiş fotoğrafları depoya eklenmez.
 
@@ -79,12 +79,7 @@ En az 20 fiş; en az 5 farklı zincir (ör. Migros, BİM, A101, ŞOK, CarrefourS
 
 ## Kayıt tablosu
 
-| # | Dosya | Zincir | Koşul | Toplam | Tarih | KDV | Mağaza | Kalemler | Not |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | ✓ / ✗ | ✓ / ✗ | ✓ / ✗ | ✓ / ✗ | 5/6 | |
-| … | | | | | | | | | |
-
-Özet (her ölçüm turunda güncelle):
+Her ölçüm turunda güncellenir:
 
 | Tur | Tarih | Fiş sayısı | Toplam | Tarih | KDV | Mağaza | Kalemler |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -142,8 +137,8 @@ Bu turda telefondaki "Okunan metin" de ekran görüntüsüyle birlikte geldi. Me
 
 | Hata | Görüldüğü yer | Neden | Çözüm |
 | --- | --- | --- | --- |
-| Mağaza boş, oysa fişte "TAVURMA" yazıyor | test6 | Fişin üstünde bir peynir etiketi ve başka bir fiş (Beyoğlu Profiterol) vardı; mağaza yalnızca ilk 4 satırda aranıyordu | Tarih ve fiyatlardan önceki bütün satırlara bakılıyor. Sahip adı satırı ("ASLI KURTULUŞ": 2-3 büyük harfli kelime, bilinen bir adla başlıyor) bulunursa hemen üstündeki satır mağaza. OCR M harfini N okuduğu için "TAVURNA" çıkıyor |
-| Mağaza sahibin adı ("SERİF MEHMET KARADENİZ"), tarih boş | test18 | "TARİHİ EYÜP GÜVEÇÇİSİ" içindeki "TARİH" tarih etiketi sanıldı; "06/11/ 2026" bölü işaretinden sonra boşluk vardı | TARİH yalnızca ayrı bir kelimeyse etiket; sahip adı kuralı mağazayı üstteki satırda buluyor; ayraçtan sonraki boşluk kabul ediliyor |
+| Mağaza boş, oysa fişte "TAVURMA" yazıyor | test6 | Fişin üstünde bir peynir etiketi ve başka bir fiş (Beyoğlu Profiterol) vardı; mağaza yalnızca ilk 4 satırda aranıyordu | Tarih ve fiyatlardan önceki bütün satırlara bakılıyor. Sahip adı satırı ("ASLI YILDIRIM": 2-3 büyük harfli kelime, bilinen bir adla başlıyor) bulunursa hemen üstündeki satır mağaza. OCR M harfini N okuduğu için "TAVURNA" çıkıyor |
+| Mağaza sahibin adı ("SERİF MEHMET YILDIRIM"), tarih boş | test18 | "TARİHİ EYÜP GÜVEÇÇİSİ" içindeki "TARİH" tarih etiketi sanıldı; "06/11/ 2026" bölü işaretinden sonra boşluk vardı | TARİH yalnızca ayrı bir kelimeyse etiket; sahip adı kuralı mağazayı üstteki satırda buluyor; ayraçtan sonraki boşluk kabul ediliyor |
 | Yalnızca "EROL USTA", devamı "PİDE VE GÜVEÇ SALONU" yok | test16 | Mağaza tek satır alınıyordu | Alttaki satırda işletme türü kelimesi (SALONU, PİDE, LOKANTASI, KEBAP, …) varsa ve sahip adı değilse ada ekleniyor. Adres ve sahip adı eklenmiyor |
 | "KOŞEM P\|LAL" mağaza sayılmadı; "MI VSIM BALIK SOF RAST", "CANKUR TARAN SOSYAL TESİSLERI", "BEYOGL U PROFİTEROL" | test17, test12, test3, test7, test8 | "\|" işareti I yerine okundu; kelimeler bölündü; noktalı İ kayboldu | Harf arasındaki "\|" I oluyor; tek harf önceki kelimeye ekleniyor; iki parça birlikte sözlükteki bir kelimeyse birleşiyor; mağaza kelimeleri de sözlükle düzeltiliyor → "KOŞEM PİLAV", "MEVSİM BALIK SOFRASI", "CANKURTARAN SOSYAL TESİSLERİ", "BEYOĞLU PROFİTEROL" (uzak çekimde de) |
 | Ürün adında "X18", "710", "S10" kaldı | test16, test17, test3 | %10 başka karakterlerle okundu | Ad sonundaki bozuk oran kalıbına X, 7 ve S eklendi |
@@ -177,14 +172,12 @@ Bu değişikliklerden sonra 18 fotoğrafta, 9 örnek fişte ve 11 telefon metnin
 
 **OCR'ın kendi sınırı:** test13 (çok uzak) ve test9'un üst kısmında okunacak metin yok; buruşuk A101'de bir ürünün adı (119,50 TL) telefonda "HCI" diye okundu, emülatörde hiç okunmadı. Bunlar kuralla düzeltilemez; uygulama alanı boş bırakıp nedenini yazıyor.
 
-## Çekim koşulları
-
 ## Hata çıkınca ne yapılır?
 
 1. Hatalı fişin `.txt` dosyası klasörde kalır; böylece hata bir test olarak durur.
 2. Hatanın nedeni yazılır: OCR metni yanlış mı okudu (ör. `TOPLAM` yerine `T0PLAM`), yoksa metin doğru ama ayrıştırıcı mı yanlış eşleştirdi?
 3. Ayrıştırıcı hatasıysa `lib/utils/receipt_parser.dart` düzeltilir ve `test/receipt_parser_test.dart`'a o duruma özel bir test eklenir. Diğer bütün fişlerin testleri de geçmeye devam etmeli.
-4. OCR hatasıysa (metin hiç okunmamış) çekim önerisi yazılır: daha iyi ışık, fişi düzleştirme, tam üstten çekim. Bu öneriler kullanıcı testinde ve demo videosunda kullanılır.
+4. OCR hatasıysa (metin hiç okunmamış) çekim önerisi yazılır: daha iyi ışık, fişi düzleştirme, tam üstten çekim. Kamera ekranındaki çekim ipuçları bunları kullanıcıya hatırlatır.
 
 ## Bilinen sınırlar
 

@@ -4,7 +4,7 @@
 
 CoTab is a mobile app for student houses and travel groups. It brings shared spending, a common shopping list and a rotating chore schedule into one place, so nobody has to dig through group chats or spreadsheets to find out who owes what or whose turn it is.
 
-> 🚧 This project is under active development as part of the *Mobile Programming* course (2026–2027 Fall) at Istanbul University-Cerrahpaşa.
+> This project was developed for the *Mobile Programming* course (2026–2027 Fall) at Istanbul University-Cerrahpaşa.
 
 ---
 
@@ -35,6 +35,18 @@ CoTab is a mobile app for student houses and travel groups. It brings shared spe
 
 The app is built in English with Turkish language support.
 
+## Screenshots
+
+| Home | Group | Expenses | Scan receipt |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/english/02_home.png" width="190" alt="Home screen with the groups"> | <img src="docs/screenshots/english/03_group.png" width="190" alt="Group screen with the balances"> | <img src="docs/screenshots/english/04_expenses.png" width="190" alt="Expense list of a group"> | <img src="docs/screenshots/english/05_scan_receipt.png" width="190" alt="Receipt scan screen"> |
+
+| Shopping list | Chores | QR invite | Dark mode |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/english/06_shopping_list.png" width="190" alt="Shared shopping list"> | <img src="docs/screenshots/english/07_chores.png" width="190" alt="Chore schedule"> | <img src="docs/screenshots/light/07_invite_qr.png" width="190" alt="QR code of a group invite"> | <img src="docs/screenshots/dark/08_group_balances.png" width="190" alt="Group screen in dark mode"> |
+
+All screens, in light and dark mode, are in [docs/screenshots/](docs/screenshots/). The people, groups and receipts in them are made up.
+
 ---
 
 ## Tech Stack
@@ -47,6 +59,7 @@ The app is built in English with Turkish language support.
 | Local storage | SQLite via sqflite (plain SQL) |
 | Backend | Firebase Authentication, Cloud Firestore |
 | Receipt scanning | image_picker (camera/gallery) and Google ML Kit Text Recognition (on-device) |
+| QR invites | qr_flutter (show) and mobile_scanner (scan) |
 | Notifications | Local notifications (flutter_local_notifications) |
 | Languages | English (default) and Turkish, via Flutter's built-in localization |
 
@@ -92,7 +105,7 @@ This creates `android/app/google-services.json` and `lib/firebase_options.dart`.
 flutter run
 ```
 
-To scan a receipt, open a group and tap the receipt icon. Take a photo or choose one from the gallery, tap **Read text**, check and correct the store, date, total and items, then tap **Continue to split** to assign the items and save the expense. Accuracy is measured as described in `docs/Fis_Okuma_Dogruluk.md`.
+To scan a receipt, open a group and tap the receipt icon. Take a photo or choose one from the gallery, tap **Read text**, check and correct the store, date, total and items, then tap **Continue to split** to assign the items and save the expense. Accuracy is measured as described in [docs/Fis_Okuma_Dogruluk.md](docs/Fis_Okuma_Dogruluk.md).
 
 ---
 
@@ -100,12 +113,12 @@ To scan a receipt, open a group and tap the receipt icon. Take a photo or choose
 
 We use a simple branch-and-pull-request workflow:
 
-- `main` is protected; all changes go through a pull request reviewed by at least one other team member.
+- New features are developed on their own branch and merged into `main` with a pull request.
 - Branch names: `feature/receipt-scan`, `fix/balance-rounding`, `docs/readme`
 - Commit messages start with a type: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`
 - Every pull request adds a short entry to [docs/CHANGELOG.md](docs/CHANGELOG.md).
 - Run `flutter analyze` and `flutter test` before opening a pull request.
-- Tasks are tracked in GitHub Issues.
+- Tasks are tracked in the [roadmap](docs/Road_Map.md).
 
 Project documents, including the [roadmap](docs/Road_Map.md) and the [team notes](docs/Ekip_Notlari.md), are in the [docs/](docs/) folder.
 

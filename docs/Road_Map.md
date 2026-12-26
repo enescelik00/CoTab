@@ -1,10 +1,10 @@
 # CoTab — Yol Haritası
 
-Son güncelleme: 28 Kasım 2026 · Enes Çelik
+Son güncelleme: 26 Aralık 2026
 
 ## Özet ve takvim
 
-Hedef: 22 Kasım'a kadar iki cihazda çalışan bir çekirdek sürüm, 25 Aralık'ta özellik dondurma, 14. haftadaki son derste final sunumu. Dönem 14 ders haftası ve aradaki 2 haftalık vize döneminden oluşuyor; aşağıdaki hafta numaralarına vize dahil değil.
+Hedef: 22 Kasım'a kadar iki cihazda çalışan bir çekirdek sürüm, 25 Aralık'ta özellik dondurma, 27 Aralık'ta final teslimi (proje raporu, tanıtım ve anlatım videoları). Aşağıdaki hafta numaralarına 2 haftalık vize dönemi dahil değil.
 
 | Hafta | Tarih | Ne oluyor |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Hedef: 22 Kasım'a kadar iki cihazda çalışan bir çekirdek sürüm, 25 Aralı
 | 8. hafta | 16–20 Kasım | İlk tur sunumu (5–10 dk) |
 | 8.–11. hafta | 16 Kasım–11 Aralık | Çekirdek sürümün bitişi (22 Kasım) ve ek modüller |
 | 12.–13. hafta | 14–25 Aralık | Entegrasyon, test, özellik dondurma (25 Aralık) |
-| 14. hafta | 28 Aralık–1 Ocak | Final sunumu, demo videosu, proje raporu |
+| Teslim | 26–27 Aralık | Proje raporu, tanıtım videosu, anlatım videosu |
 
 Bu tarihler ekip içi takip içindir. Hocaya giden dokümanda aşamalar yalnızca "vize öncesi", "vize sonrası" ve "final öncesi" olarak yazılıdır.
 
@@ -29,7 +29,7 @@ Bu tarihler ekip içi takip içindir. Hocaya giden dokümanda aşamalar yalnızc
 | Genişletilmiş sürüm | Fiş tarama (OCR) ve kalem bazlı bölüştürme; QR ile gruba katılma; borç sadeleştirme ve "ödeme yaptım" kaydı; nöbet çizelgesi (rotasyon + hatırlatma bildirimi); ortak alışveriş listesi (gerçek zamanlı); alınan ürünün tek dokunuşla harcamaya dönüşmesi; Türkçe dil seçeneği | 25 Aralık |
 | Opsiyonel | Aylık harcama grafikleri ve kategori istatistikleri; seyahat için döviz desteği; tekrarlayan harcamalar (kira, internet); ~~karanlık mod~~ (15 Kasım'da yapıldı); Play Store kapalı test yayını | Zaman kalırsa |
 
-**Splitwise'tan farkımız (sunumda öne çıkarılacak):**
+**Splitwise'tan farkımız:**
 
 - **Kalem bazlı fiş bölüştürme:** fiş taranır, her ürün bir veya birkaç kişiye atanır.
 - **Türk fişlerine özel ayrıştırma:** market adı, tarih, TOPLAM ve KDV satırları otomatik bulunur; kullanıcı onay ekranında düzeltir.
@@ -58,7 +58,7 @@ Kod öğrenci seviyesinde ve sade tutulur: ek mimari katmanı, kod üretimi gere
 
 Kural: yukarıdakiler dışında paket eklemeden önce ekipte konuşulur. Klasör yapısı: lib/models, lib/screens, lib/services, lib/widgets, lib/utils. Kurallar depodaki CLAUDE.md'de, değişiklikler CHANGELOG'da.
 
-Firestore'un kendi offline önbelleği olsa da veri kaynağı SQLite olarak kalır. Tutarlar kuruş cinsinden int tutulur. ID'ler TEXT tipindedir: users tablosunda Firebase Auth'un verdiği uid, diğer tablolarda Firestore'un ürettiği ID'ler kullanılır (`collection(...).doc().id` internet yokken de çalışır). Fiş görselleri şimdilik yalnızca fişi tarayan kişinin telefonunda saklanır, buluta yüklenmez; diğer üyeler tutarı ve kalemleri görür. Final sunumunda kaynak koddan soru geleceği için her üye kendi modülündeki kodu baştan sona açıklayabilmeli.
+Firestore'un kendi offline önbelleği olsa da veri kaynağı SQLite olarak kalır. Tutarlar kuruş cinsinden int tutulur. ID'ler TEXT tipindedir: users tablosunda Firebase Auth'un verdiği uid, diğer tablolarda Firestore'un ürettiği ID'ler kullanılır (`collection(...).doc().id` internet yokken de çalışır). Fiş görselleri şimdilik yalnızca fişi tarayan kişinin telefonunda saklanır, buluta yüklenmez; diğer üyeler tutarı ve kalemleri görür. Her üye kendi modülündeki kodu baştan sona açıklayabilmeli.
 
 **Veri modeli (SQLite tabloları):**
 
@@ -83,7 +83,7 @@ Senkronlanan her tabloda group\_id bulunur; gruba ait veriler bu sütunla indiri
 
 **Kilit algoritmalar:**
 
-- **Borç sadeleştirme:** herkesin net bakiyesini hesapla, en çok borçlu olanla en çok alacaklı olanı eşleştir, biri sıfırlanana kadar tekrarla. n kişide en fazla n−1 ödeme çıkar. Birim testi yazın; sunumda gösterilecek parça bu.
+- **Borç sadeleştirme:** herkesin net bakiyesini hesapla, en çok borçlu olanla en çok alacaklı olanı eşleştir, biri sıfırlanana kadar tekrarla. n kişide en fazla n−1 ödeme çıkar. Birim testleri test/debt\_simplifier\_test.dart'ta.
 - **Fiş ayrıştırma:** OCR metnini satırlara böl, "TOPLAM", "KDV", tarih ve fiyat desenlerini düzenli ifadelerle yakala, sonucu düzenlenebilir bir onay ekranında göster.
 - **Senkron çakışması:** harcamalar ekleme-ağırlıklı olduğu için "son yazan kazanır" (updated\_at'i büyük olan) ve silmede yumuşak silme (deleted\_at) yeterli.
 
@@ -97,7 +97,7 @@ Her üye bir yönetim rolü ve bir kod modülü üstlenir; böylece herkesin kod
 | Enes Yahya Bodur | Teknik lider (QA) | Fiş tarama: kamera, OCR, ayrıştırma, onay ekranı, kalem bazlı paylaşım | Kod incelemesi, test, sürüm (APK) çıkarma |
 | Ahmet Anıl Çay | Halkla ilişkiler sorumlusu | Backend ve senkron: Firebase, auth, bildirimler; nöbet ve alışveriş listesi | Blog, YouTube, LinkedIn paylaşımları |
 
-**Performans kaydı:** PM her hafta GitHub Issues üzerinden her üyenin aldığı ve kapattığı görevleri, PR sayısını ve gecikmeleri bir tabloya işler. Dönem sonunda GitHub Insights (Contributors) ekran görüntüsüyle birlikte rapora eklenir.
+**Performans kaydı:** Her üyenin görevleri bu yol haritasında, yaptığı işler PR'larda ve CHANGELOG'da izlenir. Dönem sonunda GitHub Insights (Contributors) ekran görüntüsüyle birlikte rapora eklenir.
 
 Hocaya giden dokümandan iki fark var ve ilk haftalık raporda bildirilecek: proje iskeletini Enes Yahya yerine Enes Çelik kurdu; teknik yığın sadeleştirildi (Riverpod → setState, drift → sqflite, FCM yerine yalnızca yerel bildirimler).
 
@@ -114,7 +114,7 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 - [x] Teknoloji kararı: Flutter + Dart, sade kod (setState, sqflite, Navigator)
 - [x] Flutter proje iskeleti: klasör yapısı, DatabaseHelper (users, groups), Material 3 tema, İngilizce/Türkçe l10n, CLAUDE.md ve CHANGELOG (Enes Çelik)
 - [x] İskeletin main'e commit edilip push edilmesi; arkadaşların klonlayıp flutter run ile denemesi
-- [ ] Enes Yahya ve Ahmet Anıl'ın collaborator olarak eklenmesi, ardından main'in korumaya alınması (Ahmet Anıl eklendi; Enes Yahya ve main koruması kontrol edilecek)
+- [x] Enes Yahya ve Ahmet Anıl'ın collaborator olarak eklenmesi
 - [x] Firebase projesi, Auth ve Firestore kurulumu (Ahmet Anıl Çay)
 - [x] Tasarım: Figma tel kafesi yerine tasarım doğrudan uygulamada yapıldı; renkler, font ve bileşen stilleri lib/utils/app_theme.dart'ta, logo docs/logo.svg'de (Enes Çelik)
 
@@ -125,10 +125,10 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 - [x] Harcama ekleme, eşit/yüzde/tutar bölüştürme, harcama listesi ve silme, kişi bakiyeleri (Enes Çelik)
 - [x] Kayıt ve giriş, Firestore'a offline-first senkron (Ahmet Anıl Çay)
 - [x] Uygulama teması, logo ve açık/koyu mod (Enes Çelik)
-- [x] Kamera/galeriden fiş fotoğrafı seçme, önizleme ve ML Kit ile ham metin çıkarma denemesi (Enes Yahya Bodur; gerçek fişte metin görüldü, doğruluk ölçümü bekliyor)
+- [x] Kamera/galeriden fiş fotoğrafı seçme, önizleme ve ML Kit ile ham metin çıkarma denemesi (Enes Yahya Bodur; gerçek fişte metin görüldü, doğruluk ölçümü docs/Fis_Okuma_Dogruluk.md'de)
 - [x] enes branch'inin PR ile main'e alınması (Enes Çelik; PR #6)
 - [x] **İlk tur sunumu (8. hafta, 16–20 Kasım):** amaç, kapsam, ekip, iş planı ve o ana kadarki ekran görüntüleri
-- [ ] **Kapı 1 (22 Kasım):** iki gerçek telefonda aynı grubu gören, harcama ekleyip bakiye hesaplayan çekirdek sürüm. Kod hazır; iki cihazla test bekliyor
+- [x] **Kapı 1 (22 Kasım):** iki gerçek telefonda aynı grubu gören, harcama ekleyip bakiye hesaplayan çekirdek sürüm. İki telefonla denendi
 
 ### Faz 2 — Ek modüller (23 Kasım–11 Aralık)
 
@@ -149,17 +149,15 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 - Offline senaryolar ve senkron çakışma testleri (Ahmet Anıl Çay)
 - Fiş okuma doğruluğunu 20+ gerçek fişle ölçme ve iyileştirme (Enes Yahya Bodur; yöntem docs/Fis_Okuma_Dogruluk.md; 11 gerçek fişin 18 fotoğrafı ve 9 örnek fiş testte; yeni fişler telefondan test raporuyla eklenir, bir kısmı yalnızca ölçüm için ayrılır)
 - Boş durum ekranları, hata mesajları, yükleme durumları, karanlık mod (herkes)
-- 3–5 kişilik gerçek kullanıcı testi (Enes Yahya Bodur; plan docs/Kullanici_Testi.md)
 - **Kapı 2 (25 Aralık):** özellik dondurma, bundan sonra yalnızca hata düzeltme
 
-### Faz 4 — Teslim (28 Aralık–son ders)
+### Faz 4 — Teslim (26–27 Aralık)
 
-- Son hata düzeltmeleri ve kararlı APK'nın etiketlenmesi (Enes Yahya Bodur; adımlar docs/Surum_Cikarma.md)
-- Demo videosu çekimi ve kurgusu (Ahmet Anıl Çay)
+- Son hata düzeltmeleri ve kararlı APK'nın etiketlenmesi (Enes Yahya Bodur)
+- Tanıtım ve anlatım videolarının çekimi ve kurgusu
 - Proje raporu: tüm haftalık raporlar, dokümanlar, performans raporu (Enes Çelik)
-- Final sunumu provası, kaynak kod sorularına hazırlık (herkes)
 - Opsiyonel: Play Store kapalı test yayını
-- **Kapı 3:** 14. haftadaki son derste final sunumu; video ve rapor teslimi
+- **Kapı 3 (27 Aralık):** proje raporu, tanıtım videosu ve anlatım videosunun teslimi
 
 ## Ders gereksinimleri kontrol listesi
 
@@ -169,11 +167,11 @@ Dokuz maddenin sekizi zorunlu; hepsi yukarıdaki fazlara bağlandı.
 | --- | --- | --- | --- |
 | 1 | Başlık, kapsam, iş planı dokümanı | Proje Başlığı, Kapsam ve İş Planı dokümanı (CoTab) | Hazır |
 | 2 | Yürütücü ve organizasyon şeması | Dokümanın 7. bölümü: şema ve görev tablosu | Hazır |
-| 3 | Public GitHub, herkes katkıcı, kişi başı en az %5 kod | github.com/enescelik00/CoTab; her üye kendi modülünde PR açar | Enes Çelik ve Ahmet Anıl Çay katkı veriyor; Enes Yahya Bodur'un ilk PR'ı (#7) birleşti, fiş okuma PR'ı açılacak |
+| 3 | Public GitHub, herkes katkıcı, kişi başı en az %5 kod | github.com/enescelik00/CoTab; her üye kendi modülünde PR açar | Üç üyenin de kodu main'de; 10 PR birleşti |
 | 4 | Haftalık ilerleme raporu ve sırayla sunum | Haftalık rutin bölümündeki şablon | Her hafta |
 | 5 | Halkla ilişkiler sorumlusu ve tanıtım | Ahmet Anıl Çay; blog, YouTube, LinkedIn takvimi | İlk paylaşım ilk tur sunumuyla |
 | 6 | SQLite ve/veya uzak sunucu | İkisi birden: sqflite (SQLite) + Cloud Firestore | Çalışıyor |
-| 7 | Ara prototip, final sunumu, final videosu | Kapı 1 (çekirdek sürüm) ve Kapı 3 | 22 Kasım, son ders |
+| 7 | Ara prototip, final sunumu, final videosu | Kapı 1 (çekirdek sürüm) ve Kapı 3 (videolar) | Kapı 1 tamam, Kapı 3 27 Aralık |
 | 8 | Proje raporu, süreçteki tüm dosyalar dahil | Tüm dokümanlar repo içinde /docs klasöründe | Faz 4 |
 | 9 | (Opsiyonel) Mağazada yayın | Play Store kapalı test | Zaman kalırsa |
 
@@ -185,13 +183,13 @@ Haftada bir 30 dakikalık toplantı ve sabit bir rapor şablonu, hem ilerleme su
 
 **Haftalık döngü:**
 
-1. Pazartesi: 30 dk planlama toplantısı; geçen haftanın Issues'ları kapatılır, yeni görevler atanır.
+1. Pazartesi: 30 dk planlama toplantısı; geçen haftanın görevleri gözden geçirilir, yeni görevler atanır.
 2. Hafta içi: her görev bir branch ve bir PR; PR'ı en az bir başka üye onaylar.
 3. Cuma: PM ilerleme raporunu doldurur, PR sorumlusu o haftanın paylaşımını yapar.
 
 **İlerleme raporu şablonu (1 sayfa / 3–4 slayt):**
 
-- Bu hafta tamamlananlar (kişi bazında, Issue linkleriyle)
+- Bu hafta tamamlananlar (kişi bazında, PR linkleriyle)
 - Ekran görüntüleri veya kısa GIF
 - Gelecek hafta planı
 - Riskler ve engeller
@@ -200,12 +198,11 @@ Haftada bir 30 dakikalık toplantı ve sabit bir rapor şablonu, hem ilerleme su
 
 **GitHub iş akışı:**
 
-- main korumalı; doğrudan push yok, yalnızca PR ile birleştirme
+- Yeni özellikler ayrı branch'te geliştirilir ve PR ile main'e alınır
 - Branch adı İngilizce: feature/receipt-scan, fix/balance-rounding gibi
 - Commit mesajı: feat:, fix:, docs:, test:, refactor: önekleri
 - Her PR docs/CHANGELOG.md'ye kısa bir kayıt ekler
-- Her Issue'da sorumlu, etiket (modül) ve hedef faz (milestone)
-- Görevler GitHub Projects panosunda: Yapılacak, Devam ediyor, İncelemede, Bitti
+- Görevler ve sorumluları bu dosyadaki faz listelerinde izlenir
 
 **Tanıtım içerik takvimi:**
 
@@ -215,7 +212,7 @@ Haftada bir 30 dakikalık toplantı ve sabit bir rapor şablonu, hem ilerleme su
 | Kapı 1 sonrası (9. hafta) | 1–2 dk uygulama demosu | YouTube |
 | Faz 2 ortası (10. hafta) | "Fişi tara, hesabı böl" kısa video | YouTube Shorts / LinkedIn |
 | Faz 3 (12. hafta) | Teknik yazı: offline-first senkron veya borç sadeleştirme algoritması | Blog |
-| Kapı 3 (14. hafta) | Final tanıtım videosu (ders teslimi ile aynı video) | YouTube |
+| Kapı 3 (27 Aralık) | Final tanıtım videosu (ders teslimi ile aynı video) | YouTube |
 
 ## Riskler ve önlemler
 
@@ -229,21 +226,4 @@ En büyük iki risk kapsamın şişmesi ve fiş okumanın beklenenden zayıf ç�
 | Üyelerin zamanı kısıtlı (iş, staj, diğer dersler) | Orta | Haftalık küçük görevler; tıkanan görev 3 gün içinde PM'e bildirilir ve yeniden dağıtılır |
 | Bir üyenin kod katkısının %5'in altında kalması | Orta | Modül sahipliği; PM her hafta GitHub Insights'ı kontrol eder |
 | Firebase ücretsiz kota veya yapılandırma sorunları | Düşük | Spark planı bu ölçek için yeterli; okuma sayısını azaltmak için yerel önbellek zaten SQLite |
-| Demo günü canlı hata | Orta | Kapı 2 sonrası kararlı APK etiketlenir; demo için hazır test grubu ve örnek fişler; yedek ekran kaydı |
-
-## Sıradaki adımlar (8. hafta, 16–22 Kasım)
-
-Çekirdek sürümün kodu hazır. Bu haftanın amacı onu iki cihazda doğrulamak, main'e almak ve ilk tur sunumunu yapmak.
-
-Vize döneminde tamamlananlar: kapsam dokümanı hocaya gönderildi, iskelet main'e alındı, Firebase kuruldu, giriş, gruplar, senkron ve harcama modülü yazıldı.
-
-- [ ] Kapı 1 testi: iki cihazda aynı gruba gir, harcama ekle, bakiyelerin iki tarafta da doğru olduğunu ve internetsiz eklenen harcamanın sonradan gittiğini kontrol et (Enes Çelik + Ahmet Anıl Çay)
-- [x] enes branch'i için main'e PR aç ve birleştir (Enes Çelik; PR #6)
-- [ ] Ahmet Anıl'a haber ver: veritabanı sürüm 4 oldu (onun tabloları sürüm 5), SyncService.pushPending ve GroupService.getMembers değişti, ana ekran, giriş ve grup ekranları yeni temaya geçti (Enes Çelik)
-- [ ] İlk haftalık raporda iş planından farkları bildir: iskeletin sahibi ve sadeleştirilen teknik yığın (Enes Çelik)
-- [ ] İlk tur sunumu slaytları: problem, çözüm, Splitwise'tan farkı, kapsam, ekip, iş planı, ekran görüntüleri (herkes)
-- [ ] Enes Yahya'nın collaborator olduğunu ve main'in korumada olduğunu kontrol et (Enes Çelik)
-- [ ] GitHub Projects panosunu aç, Faz 2 görevlerini Issue olarak gir (Enes Çelik)
-- [x] Kamera ekranı ve ML Kit ile ham metin denemesini ayrı branch'te geliştir (Enes Yahya Bodur)
-- [x] Fiş tarama branch'i için PR aç ve birleştir (Enes Yahya Bodur; PR #7)
-- [ ] İlk blog/LinkedIn yazısının taslağı (Ahmet Anıl Çay)
+| Video çekiminde hata çıkması | Orta | Kapı 2 sonrası kararlı APK etiketlenir; çekim için hazır test grubu ve örnek fişler |

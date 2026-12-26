@@ -1,16 +1,14 @@
 # CoTab — Ekip Notları
 
-Son güncelleme: 15 Kasım 2026 · Ahmet Anıl Çay
+Yazan: Ahmet Anıl Çay · Son güncelleme: 26 Aralık 2026
 
 ## Bu doküman ne?
 
 Enes Çelik ve Enes Yahya için: benim modülümden (Firebase, giriş, gruplar, senkron) sizin bilmeniz gerekenler.
 
-Kodlar şu PR'larda. Her biri bir öncekinin üzerine kurulu, bu yüzden sırayla incelenip merge edilecek:
+Kodlar şu PR'larla geldi ve hepsi main'e alındı:
 
 `feature/firebase-setup` → `feature/auth` → `feature/groups` → `feature/sync`
-
-PR'ları en alttan başlayarak, yani `feature/firebase-setup`'tan itibaren inceleyin.
 
 ## Kurulum (herkes bir kez yapmalı)
 
@@ -79,13 +77,7 @@ Diğer telefonların tabloyu indirebilmesi için tablo adını `SyncService.grou
 | 4 | `settings` (açık/koyu mod seçimi; sadece telefonda, senkron edilmez) | Enes Çelik |
 | 5 | `shopping_items`, `chores`, `chore_assignments` | Ahmet Anıl |
 
-Sürüm 3 için `lib/services/database_helper.dart`'ta:
-
-- `_databaseVersion = 3` yapın.
-- `_upgradeTables` içine `if (oldVersion < 3) { ... }` bloğunu ekleyin.
-- Aynı tabloları `_createTables`'a da ekleyin.
-
-İki kişi aynı anda sürüm artırmasın diye harcama tabloları `feature/sync` merge edildikten sonra (ya da onun üzerine) eklenmeli.
+Yeni bir tablo eklerken `lib/services/database_helper.dart`'ta `_databaseVersion` bir artırılır (sıradaki sürüm 6), tablo hem `_createTables`'a hem `_upgradeTables`'a eklenir.
 
 ## Hazır kullanabileceğiniz kodlar
 
@@ -95,12 +87,12 @@ Sürüm 3 için `lib/services/database_helper.dart`'ta:
 | `GroupService.getMyGroups()` | `lib/services/group_service.dart` | Kullanıcının grupları, SQLite'tan |
 | `GroupService.getMembers(groupId)` | `lib/services/group_service.dart` | Üyelerin adı ve rolü; bölüştürme ekranında kişileri listelemek için |
 | `SyncService.saveRow(...)`, `SyncService.pullGroup(groupId)`, `SyncService.syncAll()` | `lib/services/sync_service.dart` | Kaydetme ve senkron |
-| `GroupDetailScreen` | `lib/screens/group_detail_screen.dart` | Harcamalar için yer tutucu metin var (`expensesPlaceholder`); Enes Çelik harcama listesini buraya koyabilir |
+| `GroupDetailScreen` | `lib/screens/group_detail_screen.dart` | Grup sayfası: bakiyeler, hesaplaşma, harcamalar ve üyeler; alışveriş listesi, nöbetler ve fiş tarama buradan açılır |
 | `CoTabApp(home: ...)`, `HomeScreen(groupLoader: ...)` | `lib/main.dart`, `lib/screens/` | Testlerde Firebase'e dokunmamak için parametreler |
 
 ## İş bölümü hatırlatması
 
-- **Enes Çelik:** harcama tabloları (sürüm 3), harcama ekleme, bölüştürme, bakiye. Kayıtlar `saveRow` ile yapılır.
-- **Enes Yahya:** kamera ve OCR. Fiş görselleri yalnızca telefonda kalıyor, Firestore'a sadece tutar ve kalemler gider.
+- **Enes Çelik:** harcama tabloları (sürüm 3), harcama ekleme, bölüştürme, bakiye, borç sadeleştirme. Kayıtlar `saveRow` ile yapılır.
+- **Enes Yahya:** kamera, OCR, fiş ayrıştırma ve onay ekranı. Fiş görselleri yalnızca telefonda kalıyor, Firestore'a sadece tutar ve kalemler gider.
 
 Sorularınız için bana (Ahmet Anıl) yazın.

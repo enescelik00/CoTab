@@ -5,7 +5,7 @@ CoTab is a Flutter mobile app (Android and iOS) for student houses and travel gr
 - Product scope and setup: [README.md](README.md)
 - Roadmap, phases and who owns which module: [docs/Road_Map.md](docs/Road_Map.md)
 
-The app is offline-first: data is stored locally in SQLite (sqflite). Firebase (Auth, Firestore) is added later on a separate branch.
+The app is offline-first: data is stored locally in SQLite (sqflite). Firebase Auth handles sign-in, and Firestore carries the changes to the other members of the group.
 
 ## Folder structure
 
@@ -14,7 +14,7 @@ lib/
   main.dart                   # App entry point: MaterialApp, theme, localization
   models/                     # Plain data classes (User, Group, Expense, ...)
   screens/                    # One file per screen
-  services/                   # Database and, later, Firebase code
+  services/                   # Database, Firebase, OCR and notification code
     database_helper.dart      # Opens the SQLite database and creates the tables
   widgets/                    # Small reusable widgets shared by screens
   utils/                      # Helper functions (formatting money, dates, ...)
@@ -67,7 +67,7 @@ The look of the app (forest green, cream, one mustard accent, Plus Jakarta Sans 
 
 ## Git workflow
 
-- `main` is protected; all changes go through a pull request reviewed by at least one other team member.
+- All changes go through a pull request reviewed by at least one other team member.
 - Branch names: `feature/receipt-scan`, `fix/balance-rounding`, `docs/readme`
 - Commit messages start with a type: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`
 - Every pull request adds an entry at the top of [docs/CHANGELOG.md](docs/CHANGELOG.md): date, title, author and a short list of what changed (see the format at the top of that file). This also applies to changes made with Claude Code.

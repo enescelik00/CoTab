@@ -13,6 +13,13 @@ Entry format:
 
 ---
 
+## 2026-12-26 — QR invite fix, screenshots and up-to-date documents (Enes Yahya Bodur)
+
+- The QR invite dialog was empty in debug builds (`flutter run`): the QR box now has a fixed size. New test: `test/invite_qr_dialog_test.dart`.
+- Screenshots of the app are in `docs/screenshots/`, and the README shows some of them.
+- README, roadmap, team notes and `CLAUDE.md` describe the finished app; old to-do lists and notes are removed.
+- `docs/Kullanici_Testi.md` and `docs/Surum_Cikarma.md` are removed.
+
 ## 2026-12-14 — Receipt branch brought up to date with main (Enes Yahya Bodur)
 
 - `main` (shopping list, chores, QR invites) is merged into the receipt branch. Both sides' texts are kept: 411 English and 214 Turkish texts, no text lost or changed.
@@ -73,7 +80,7 @@ Entry format:
 
 ## 2026-12-12 — Receipt store names, discounts and clearer warnings after the second phone test (Enes Yahya Bodur)
 
-- Store name: the row above the owner's name ("ASLI KURTULUŞ") is the store, so a receipt photographed under another receipt or label still finds its store (TAVURNA instead of nothing). A second row with the kind of place is added ("EROL USTA PİDE VE GÜVEÇ SALONU"). "TARİHİ" is no longer taken for the date label. Split and misread words are fixed with the word list: "MI VSIM BALIK SOF RAST" → "MEVSİM BALIK SOFRASI", "KOŞEM P|LAL" → "KOŞEM PİLAV", "CANKUR TARAN" → "CANKURTARAN".
+- Store name: the row above the owner's name ("ASLI YILDIRIM") is the store, so a receipt photographed under another receipt or label still finds its store (TAVURNA instead of nothing). A second row with the kind of place is added ("EROL USTA PİDE VE GÜVEÇ SALONU"). "TARİHİ" is no longer taken for the date label. Split and misread words are fixed with the word list: "MI VSIM BALIK SOF RAST" → "MEVSİM BALIK SOFRASI", "KOŞEM P|LAL" → "KOŞEM PİLAV", "CANKUR TARAN" → "CANKURTARAN".
 - Dates like "06/11/ 2026", quantity rows like "X 14,50 58 00", prices like "K29,50", VAT rates read as X18, 710 or S10, and an item read as 648,08 when the total 640,00 is confirmed by the VAT are now handled.
 - An e-invoice item keeps its second row ("(800 gr. + 400 gr.)").
 - Discounts are kept apart: items show the printed prices and the check screen shows the discount field, as on the receipt. For the item split the discount is shared out over the items (`shareReceiptDiscount`).
