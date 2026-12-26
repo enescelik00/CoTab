@@ -1,6 +1,6 @@
 # CoTab — Yol Haritası
 
-Son güncelleme: 26 Aralık 2026
+Son güncelleme: 27 Aralık 2026
 
 ## Özet ve takvim
 
@@ -128,7 +128,7 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 - [x] Kamera/galeriden fiş fotoğrafı seçme, önizleme ve ML Kit ile ham metin çıkarma denemesi (Enes Yahya Bodur; gerçek fişte metin görüldü, doğruluk ölçümü docs/Fis_Okuma_Dogruluk.md'de)
 - [x] enes branch'inin PR ile main'e alınması (Enes Çelik; PR #6)
 - [x] **İlk tur sunumu (8. hafta, 16–20 Kasım):** amaç, kapsam, ekip, iş planı ve o ana kadarki ekran görüntüleri
-- [x] **Kapı 1 (22 Kasım):** iki gerçek telefonda aynı grubu gören, harcama ekleyip bakiye hesaplayan çekirdek sürüm. İki telefonla denendi
+- [x] **Kapı 1 (hedef 22 Kasım):** iki gerçek telefonda aynı grubu gören, harcama ekleyip bakiye hesaplayan çekirdek sürüm. Kod 15 Kasım'da main'e alındı; iki telefonla test 16 Aralık'taki ikinci sunum hazırlığından sonra tamamlandı
 
 ### Faz 2 — Ek modüller (23 Kasım–11 Aralık)
 
@@ -146,7 +146,7 @@ Beş faz ve üç kapı var: çekirdek sürüm (22 Kasım), özellik dondurma (25
 ### Faz 3 — Entegrasyon ve cila (14–25 Aralık)
 
 - [x] Alınan ürünün harcamaya dönüşmesi: alışveriş listesinde "Harcama olarak ekle", kalem bölüştürmesi dolu açılır (Ahmet Anıl Çay)
-- Offline senaryolar ve senkron çakışma testleri (Ahmet Anıl Çay)
+- [x] Offline senaryolar ve senkron çakışma testleri: uçak modunda kayıt ve sonradan senkron telefonda denendi, çakışma kuralları otomatik testlerle doğrulandı (Ahmet Anıl Çay)
 - Fiş okuma doğruluğunu 20+ gerçek fişle ölçme ve iyileştirme (Enes Yahya Bodur; yöntem docs/Fis_Okuma_Dogruluk.md; 11 gerçek fişin 18 fotoğrafı ve 9 örnek fiş testte; yeni fişler telefondan test raporuyla eklenir, bir kısmı yalnızca ölçüm için ayrılır)
 - Boş durum ekranları, hata mesajları, yükleme durumları, karanlık mod (herkes)
 - **Kapı 2 (25 Aralık):** özellik dondurma, bundan sonra yalnızca hata düzeltme

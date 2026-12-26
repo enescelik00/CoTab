@@ -13,6 +13,11 @@ Entry format:
 
 ---
 
+## 2026-12-27 — Test status in the roadmap (Enes Yahya Bodur)
+
+- Roadmap: 22 November was the target date of gate 1, not the day of the two-phone test. The line now says when the code was ready and that the test was finished after the second presentation was prepared.
+- Roadmap: the offline and sync conflict tests are marked as done.
+
 ## 2026-12-26 — QR invite fix, screenshots and up-to-date documents (Enes Yahya Bodur)
 
 - The QR invite dialog was empty in debug builds (`flutter run`): the QR box now has a fixed size. New test: `test/invite_qr_dialog_test.dart`.
