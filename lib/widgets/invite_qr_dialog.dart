@@ -23,8 +23,11 @@ class InviteQrDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           // The white box with some space around keeps the code readable
-          // in dark mode too.
+          // in dark mode too. The fixed size (200 + 2 x 16) is needed: a
+          // dialog cannot measure a QrImageView by itself.
           Container(
+            width: 232,
+            height: 232,
             color: qrBackgroundColor,
             padding: const EdgeInsets.all(16),
             child: QrImageView(
