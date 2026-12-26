@@ -360,7 +360,7 @@ bool hasBusinessWord(String line) {
 
 // True when [line] looks like the owner's name printed under the store
 // name: two or three words in capitals, starting with a first name
-// ("ASLI KURTULUŞ", "ŞERİF MEHMET KARADENİZ"). "EROL USTA" is a store.
+// ("ASLI YILDIRIM", "ŞERİF MEHMET YILDIRIM"). "EROL USTA" is a store.
 bool isOwnerName(String line) {
   final words = [
     for (final word in line.split(' '))

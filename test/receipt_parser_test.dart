@@ -393,7 +393,7 @@ TOPLAM  499,01 TL 1
         'Ngz Rd Hal iteas\nTARIH 10/12/2025',
         'pd Halitee\nTARIH 10/12/2025',
         'Ad Ha)itrenE/ Me Kotu H828\nTARIH 10/12/2025',
-        'ALIIE T kEREM DUFUK AN\nSEHI SILIM CO.',
+        'ALIIE T kEREM ARSL AN\nSEHI SILIM CO.',
       ]) {
         expect(parseReceiptText(input).storeName, null, reason: input);
       }
@@ -669,7 +669,7 @@ www.ekddpeynitSOm Mense ike: TÜRKIvE
 BYOGL U PROFITEROL
 ACT FOH DiRIIK A i
 TAVURNA
-ASLI KURTUL UŞ
+ASLI YILDIR IM
 KARADOLAP MH 2.ÇİĞDEM SK N:6E
 TARİH: 12-11-2026
 Yiyecek  *10  *730,00
@@ -680,7 +680,7 @@ TOPLAM  *730,00
       // "TARİHİ" is a word of the name, not the date label (test18).
       final historic = parseReceiptText(r'''
 TARIHI EYUP GUVEÇCISI
-SERİF MEHMET KARADENİZ
+SERİF MEHMET YILDIRIM
 MERKEZ MAH. FAHRİ KORUTURK CD
 TARİH  : 06/11/ 2026
 SAAT  : 19:18
@@ -693,8 +693,8 @@ TOPLAM  *640,00
 
       // A name that starts with a first name and is the first row stays.
       expect(
-        parseReceiptText('AYSEL MİCAN\nİSLAMBEY MAH.\nTOPLAM 10,00').storeName,
-        'AYSEL MİCAN',
+        parseReceiptText('AYSEL DEMİR\nİSLAMBEY MAH.\nTOPLAM 10,00').storeName,
+        'AYSEL DEMİR',
       );
     });
 
@@ -702,7 +702,7 @@ TOPLAM  *640,00
       final parsed = parseReceiptText(r'''
 EROL USTA
 PİDE VE GÜVEÇ SALONU
-Mustafa Bayram Fahri Korutürk
+Mustafa Yıldız Fahri Korutürk
 Cad No:8 Eyüpsul tan/Ist
 FİŞ NO : 0130  TARIH: 18/11/26
 GVEÇ  X18  *648,08
@@ -716,7 +716,7 @@ BANKA/KREDİ KARTI  *649,00
       expect(parsed.items.single.amount, 64000);
       // The owner's name is not added to the store name.
       expect(
-        parseReceiptText('BEYOĞLU PROFİTEROL\nAHMET KEREM DURUKAN').storeName,
+        parseReceiptText('BEYOĞLU PROFİTEROL\nAHMET KEREM ARSLAN').storeName,
         'BEYOĞLU PROFİTEROL',
       );
     });
@@ -728,8 +728,8 @@ BANKA/KREDİ KARTI  *649,00
 
     test('store names with misread letters and split words', () {
       final cases = {
-        'KOŞEM P|LAL\nNADİRE KURT': 'KOŞEM PİLAV',
-        'MI VSIM BALIK SOF RAST\nNLVIH VILMA': 'MEVSİM BALIK SOFRASI',
+        'KOŞEM P|LAL\nNADİRE KAYA': 'KOŞEM PİLAV',
+        'MI VSIM BALIK SOF RAST\nNLVIH VILDI': 'MEVSİM BALIK SOFRASI',
         'CANKUR TARAN SOSYAL TESİSLERI': 'CANKURTARAN SOSYAL TESİSLERİ',
       };
       for (final entry in cases.entries) {

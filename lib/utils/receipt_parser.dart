@@ -438,7 +438,7 @@ ParsedReceipt parseReceiptText(String text) {
     if (letters < 3 || letters <= digits) continue;
     storeRows.add(i);
   }
-  // Many receipts print the owner's name ("ASLI KURTULUŞ") under the store
+  // Many receipts print the owner's name ("ASLI YILDIRIM") under the store
   // name, so the row above it is the store. This also works when another
   // paper lies above the receipt in the photo. Otherwise the first row at
   // the top is the store.

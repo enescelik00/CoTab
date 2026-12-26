@@ -171,7 +171,7 @@ const receiptBusinessWords = [
 ];
 
 // Common Turkish first names. Many receipts print the owner's name
-// ("ASLI KURTULUŞ") under the store name; the store is the row above it.
+// ("ASLI YILDIRIM") under the store name; the store is the row above it.
 const receiptFirstNames = [
   'AHMET',
   'MEHMET',
